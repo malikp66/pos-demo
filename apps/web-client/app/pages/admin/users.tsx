@@ -13,7 +13,7 @@ import { apiClient } from '~/utils/axios'
 import { formatPrice } from '~/utils/format'
 import type { Route } from '../+types'
 
-export const meta = ({}: Route.MetaArgs) => {
+export const meta = (_: Route.MetaArgs) => {
   return [{ title: 'Admin - Users | Gands' }]
 }
 

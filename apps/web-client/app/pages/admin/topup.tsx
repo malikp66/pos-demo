@@ -12,7 +12,7 @@ import { useFormMutation } from '~/hooks/use-form-mutation'
 import { apiClient } from '~/utils/axios'
 import type { Route } from '../+types'
 
-export const meta = ({}: Route.MetaArgs) => {
+export const meta = (_: Route.MetaArgs) => {
   return [{ title: 'Isi Saldo Digiflazz | Admin Gands' }]
 }
 

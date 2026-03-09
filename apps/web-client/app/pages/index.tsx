@@ -1,5 +1,5 @@
-import { Suspense, useId } from 'react'
-import { Await, Link, redirect, useLoaderData } from 'react-router'
+import { useId } from 'react'
+import { Link, useLoaderData } from 'react-router'
 import BalanceWidget from '~/components/home/balance-widget'
 import CategoryGrid from '~/components/home/category-grid'
 import { apiClient } from '~/utils/axios'

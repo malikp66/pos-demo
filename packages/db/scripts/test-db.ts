@@ -4,14 +4,14 @@ import postgres from 'postgres'
 
 dotenv.config({ path: '../../.env' })
 
-import * as crypto from 'crypto'
-import { getTableName, sql } from 'drizzle-orm'
+import * as crypto from 'node:crypto'
+
 import { drizzle } from 'drizzle-orm/postgres-js'
-import * as fs from 'fs'
+import * as fs from 'node:fs'
 
 const dbUrl = process.env.DATABASE_URL!
 const clientSql = postgres(dbUrl)
-const db = drizzle(clientSql)
+const _db = drizzle(clientSql)
 
 async function main() {
   try {

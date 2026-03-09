@@ -6,7 +6,7 @@ import { getInstance } from '~/middlewares/i8n'
 import type { Route } from './+types/forgot-password'
 
 export async function loader({ context }: Route.LoaderArgs) {
-  const { t } = getInstance(context)
+  const { _t } = getInstance(context)
 
   return {
     meta: {
@@ -17,7 +17,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 }
 
 export default function ForgotPassword({ loaderData }: Route.ComponentProps) {
-  const { t } = useTranslation('common')
+  const { _t } = useTranslation('common')
 
   return (
     <>
