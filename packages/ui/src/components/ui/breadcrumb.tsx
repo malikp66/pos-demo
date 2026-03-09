@@ -48,7 +48,7 @@ function BreadcrumbLink({
   )
 }
 
-function BreadcrumbPage({ className, ...props }: React.ComponentProps<'span'>) {
+function BreadcrumbPage({ className, ...props }: React.ComponentProps<'a'>) {
   return (
     <a
       data-slot="breadcrumb-page"

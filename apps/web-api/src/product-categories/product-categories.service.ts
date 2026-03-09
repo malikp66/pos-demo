@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 
 import { Injectable, NotFoundException } from '@nestjs/common'
-import { eq } from '@repo/db'
+import { and, asc, eq } from '@repo/db'
 import { tb } from '@repo/db/types'
 import { SendResponse } from 'src/common/utils/response'
 import type { DatabaseService } from 'src/database/database.service'

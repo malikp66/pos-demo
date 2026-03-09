@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 
 import { Injectable, NotFoundException } from '@nestjs/common'
-import { eq } from '@repo/db'
+import { and, asc, count, eq, type SQL } from '@repo/db'
 import { tb } from '@repo/db/types'
 import type { MetaPaginated } from 'src/common/types/meta.type'
 import { SendResponse } from 'src/common/utils/response'
