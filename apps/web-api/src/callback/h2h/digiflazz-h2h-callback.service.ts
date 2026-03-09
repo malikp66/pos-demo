@@ -152,7 +152,7 @@ export class DigiflazzH2HCallbackService {
         transaction_ref: payload.data.ref_id,
         voucher_code: payload.data.sn,
         order_success_at: new Date(),
-        metadata: payload.data.desc,
+        metadata: payload.data.desc as any,
         callback_raw_response: payload.data,
       })
 

@@ -88,7 +88,7 @@ export class DigiflazzOrderProcessor {
         cost_price: cost,
         profit: profit,
         callback_raw_response: topup.raw,
-        metadata: topup.desc,
+        metadata: topup.desc as any,
       })
       return `Bayar Tagihan success`
     }
