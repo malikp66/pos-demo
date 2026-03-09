@@ -1,0 +1,145 @@
+
+> web-client@ build C:\Users\malik\Documents\pos-demo\apps\web-client
+> react-router build
+
+[36mvite v6.4.1 [32mbuilding for production...[36m[39m
+transforming...
+../../packages/ui/src/components/ui/avatar.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/tooltip.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/select.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/popover.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/separator.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/label.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/dialog.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/accordion.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/tabs.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/calendar.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/dropdown-menu.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+[32m✓[39m 3175 modules transformed.
+Generated an empty chunk: "index".
+rendering chunks...
+computing gzip size...
+[2mbuild/client/[22m[32m.vite/manifest.json                      [39m[1m[2m 32.99 kB[22m[1m[22m[2m │ gzip:  3.50 kB[22m
+[2mbuild/client/[22m[35massets/index-Dq2Tp2BE.css                [39m[1m[2m 12.75 kB[22m[1m[22m[2m │ gzip:  2.29 kB[22m
+[2mbuild/client/[22m[35massets/root-IMx1r1OW.css                 [39m[1m[2m131.75 kB[22m[1m[22m[2m │ gzip: 20.35 kB[22m
+[2mbuild/client/[22m[36massets/index-l0sNRNKZ.js                 [39m[1m[2m  0.00 kB[22m[1m[22m[2m │ gzip:  0.02 kB[22m
+[2mbuild/client/[22m[36massets/detail-B6HlZec3.js                [39m[1m[2m  0.11 kB[22m[1m[22m[2m │ gzip:  0.12 kB[22m
+[2mbuild/client/[22m[36massets/mobile-layout-B-ks0XlV.js         [39m[1m[2m  0.17 kB[22m[1m[22m[2m │ gzip:  0.16 kB[22m
+[2mbuild/client/[22m[36massets/index-DKgOrPh6.js                 [39m[1m[2m  0.30 kB[22m[1m[22m[2m │ gzip:  0.24 kB[22m
+[2mbuild/client/[22m[36massets/link-DNLn-v2_.js                  [39m[1m[2m  0.30 kB[22m[1m[22m[2m │ gzip:  0.24 kB[22m
+[2mbuild/client/[22m[36massets/chevron-down-DDDwREsP.js          [39m[1m[2m  0.31 kB[22m[1m[22m[2m │ gzip:  0.25 kB[22m
+[2mbuild/client/[22m[36massets/chevron-right-RraUlbaS.js         [39m[1m[2m  0.31 kB[22m[1m[22m[2m │ gzip:  0.25 kB[22m
+[2mbuild/client/[22m[36massets/loader-circle-BFg48fXd.js         [39m[1m[2m  0.32 kB[22m[1m[22m[2m │ gzip:  0.26 kB[22m
+[2mbuild/client/[22m[36massets/message-circle-CVf4ZmaX.js        [39m[1m[2m  0.33 kB[22m[1m[22m[2m │ gzip:  0.27 kB[22m
+[2mbuild/client/[22m[36massets/x-B52EHHjP.js                     [39m[1m[2m  0.34 kB[22m[1m[22m[2m │ gzip:  0.26 kB[22m
+[2mbuild/client/[22m[36massets/clock-DsU2oEje.js                 [39m[1m[2m  0.35 kB[22m[1m[22m[2m │ gzip:  0.27 kB[22m
+[2mbuild/client/[22m[36massets/arrow-left-c1ZPTRH3.js            [39m[1m[2m  0.35 kB[22m[1m[22m[2m │ gzip:  0.27 kB[22m
+[2mbuild/client/[22m[36massets/search-DPY-hnmd.js                [39m[1m[2m  0.35 kB[22m[1m[22m[2m │ gzip:  0.28 kB[22m
+[2mbuild/client/[22m[36massets/circle-check-C1_WHfAe.js          [39m[1m[2m  0.36 kB[22m[1m[22m[2m │ gzip:  0.28 kB[22m
+[2mbuild/client/[22m[36massets/user-BnrxnjMu.js                  [39m[1m[2m  0.38 kB[22m[1m[22m[2m │ gzip:  0.29 kB[22m
+[2mbuild/client/[22m[36massets/format-s_6uuJYE.js                [39m[1m[2m  0.38 kB[22m[1m[22m[2m │ gzip:  0.27 kB[22m
+[2mbuild/client/[22m[36massets/circle-x-ZVY9Gdcw.js              [39m[1m[2m  0.39 kB[22m[1m[22m[2m │ gzip:  0.28 kB[22m
+[2mbuild/client/[22m[36massets/QueryClientProvider-DkVgo4a9.js   [39m[1m[2m  0.39 kB[22m[1m[22m[2m │ gzip:  0.29 kB[22m
+[2mbuild/client/[22m[36massets/credit-card-DvV2KO-W.js           [39m[1m[2m  0.39 kB[22m[1m[22m[2m │ gzip:  0.30 kB[22m
+[2mbuild/client/[22m[36massets/mail-B7P8LT7P.js                  [39m[1m[2m  0.40 kB[22m[1m[22m[2m │ gzip:  0.31 kB[22m
+[2mbuild/client/[22m[36massets/image-D_ZcorFz.js                 [39m[1m[2m  0.40 kB[22m[1m[22m[2m │ gzip:  0.31 kB[22m
+[2mbuild/client/[22m[36massets/history-CZn1xvx-.js               [39m[1m[2m  0.42 kB[22m[1m[22m[2m │ gzip:  0.31 kB[22m
+[2mbuild/client/[22m[36massets/circle-question-mark-h3iAiD1f.js  [39m[1m[2m  0.43 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2mbuild/client/[22m[36massets/react-BOomp8OJ.js                 [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.31 kB[22m
+[2mbuild/client/[22m[36massets/calendar-DYYxpx3O.js              [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.31 kB[22m
+[2mbuild/client/[22m[36massets/index-RnUNxaXe.js                 [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.34 kB[22m
+[2mbuild/client/[22m[36massets/zap-C28KeIgs.js                   [39m[1m[2m  0.45 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2mbuild/client/[22m[36massets/triangle-alert-wLCnxNZO.js        [39m[1m[2m  0.45 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2mbuild/client/[22m[36massets/wallet-Cg-RcIZD.js                [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2mbuild/client/[22m[36massets/house-C76WDerk.js                 [39m[1m[2m  0.47 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2mbuild/client/[22m[36massets/instagram-CUi9Skrf.js             [39m[1m[2m  0.48 kB[22m[1m[22m[2m │ gzip:  0.34 kB[22m
+[2mbuild/client/[22m[36massets/headset-CwDzWu5B.js               [39m[1m[2m  0.48 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2mbuild/client/[22m[36massets/shield-check-f95UCGFe.js          [39m[1m[2m  0.50 kB[22m[1m[22m[2m │ gzip:  0.36 kB[22m
+[2mbuild/client/[22m[36massets/refresh-cw-l6-Ccwt6.js            [39m[1m[2m  0.51 kB[22m[1m[22m[2m │ gzip:  0.33 kB[22m
+[2mbuild/client/[22m[36massets/phone-DMCMZMcj.js                 [39m[1m[2m  0.51 kB[22m[1m[22m[2m │ gzip:  0.34 kB[22m
+[2mbuild/client/[22m[36massets/layout-DrFPWM2b.js                [39m[1m[2m  0.54 kB[22m[1m[22m[2m │ gzip:  0.37 kB[22m
+[2mbuild/client/[22m[36massets/index-9MiU41Yj.js                 [39m[1m[2m  0.54 kB[22m[1m[22m[2m │ gzip:  0.39 kB[22m
+[2mbuild/client/[22m[36massets/package-BD04zVhx.js               [39m[1m[2m  0.56 kB[22m[1m[22m[2m │ gzip:  0.37 kB[22m
+[2mbuild/client/[22m[36massets/jsx-runtime-D_zvdyIk.js           [39m[1m[2m  0.73 kB[22m[1m[22m[2m │ gzip:  0.46 kB[22m
+[2mbuild/client/[22m[36massets/building-8-oQ2q_U.js              [39m[1m[2m  0.73 kB[22m[1m[22m[2m │ gzip:  0.38 kB[22m
+[2mbuild/client/[22m[36massets/label-BUrCnSNY.js                 [39m[1m[2m  0.75 kB[22m[1m[22m[2m │ gzip:  0.48 kB[22m
+[2mbuild/client/[22m[36massets/send-CboQ6FqH.js                  [39m[1m[2m  0.78 kB[22m[1m[22m[2m │ gzip:  0.42 kB[22m
+[2mbuild/client/[22m[36massets/input-t0vdbw6v.js                 [39m[1m[2m  0.85 kB[22m[1m[22m[2m │ gzip:  0.46 kB[22m
+[2mbuild/client/[22m[36massets/shopping-bag-CTSUUaEy.js          [39m[1m[2m  0.98 kB[22m[1m[22m[2m │ gzip:  0.45 kB[22m
+[2mbuild/client/[22m[36massets/context-C9WpETl4.js               [39m[1m[2m  0.99 kB[22m[1m[22m[2m │ gzip:  0.60 kB[22m
+[2mbuild/client/[22m[36massets/protected-D1D7p4un.js             [39m[1m[2m  1.18 kB[22m[1m[22m[2m │ gzip:  0.66 kB[22m
+[2mbuild/client/[22m[36massets/badge-DNFYYINS.js                 [39m[1m[2m  1.22 kB[22m[1m[22m[2m │ gzip:  0.59 kB[22m
+[2mbuild/client/[22m[36massets/receipt-DbEipQfN.js               [39m[1m[2m  1.52 kB[22m[1m[22m[2m │ gzip:  0.57 kB[22m
+[2mbuild/client/[22m[36massets/react-D4Bs9p3G.js                 [39m[1m[2m  1.70 kB[22m[1m[22m[2m │ gzip:  0.90 kB[22m
+[2mbuild/client/[22m[36massets/user-CoJ7Jth2.js                  [39m[1m[2m  1.82 kB[22m[1m[22m[2m │ gzip:  0.97 kB[22m
+[2mbuild/client/[22m[36massets/createLucideIcon-BkxKekiN.js      [39m[1m[2m  1.87 kB[22m[1m[22m[2m │ gzip:  0.81 kB[22m
+[2mbuild/client/[22m[36massets/useQuery-Cj1i30tu.js              [39m[1m[2m  2.22 kB[22m[1m[22m[2m │ gzip:  1.11 kB[22m
+[2mbuild/client/[22m[36massets/not-found-DZDFvy22.js             [39m[1m[2m  2.24 kB[22m[1m[22m[2m │ gzip:  0.98 kB[22m
+[2mbuild/client/[22m[36massets/forgot-password-CE-2MQDO.js       [39m[1m[2m  2.29 kB[22m[1m[22m[2m │ gzip:  1.15 kB[22m
+[2mbuild/client/[22m[36massets/index-MROaMp3L.js                 [39m[1m[2m  2.49 kB[22m[1m[22m[2m │ gzip:  1.16 kB[22m
+[2mbuild/client/[22m[36massets/useMutation-qh4NsKcr.js           [39m[1m[2m  3.05 kB[22m[1m[22m[2m │ gzip:  1.29 kB[22m
+[2mbuild/client/[22m[36massets/useTranslation-C3VmudB7.js        [39m[1m[2m  3.16 kB[22m[1m[22m[2m │ gzip:  1.57 kB[22m
+[2mbuild/client/[22m[36massets/faq-A84jcv8U.js                   [39m[1m[2m  3.40 kB[22m[1m[22m[2m │ gzip:  1.55 kB[22m
+[2mbuild/client/[22m[36massets/index-DAIew06q.js                 [39m[1m[2m  3.66 kB[22m[1m[22m[2m │ gzip:  1.54 kB[22m
+[2mbuild/client/[22m[36massets/index-CgvKGmLj.js                 [39m[1m[2m  3.95 kB[22m[1m[22m[2m │ gzip:  1.56 kB[22m
+[2mbuild/client/[22m[36massets/button-6vhfWRow.js                [39m[1m[2m  4.49 kB[22m[1m[22m[2m │ gzip:  1.95 kB[22m
+[2mbuild/client/[22m[36massets/order-history-DvOiier7.js         [39m[1m[2m  5.73 kB[22m[1m[22m[2m │ gzip:  1.91 kB[22m
+[2mbuild/client/[22m[36massets/check-order-B60DryXl.js           [39m[1m[2m  5.87 kB[22m[1m[22m[2m │ gzip:  2.14 kB[22m
+[2mbuild/client/[22m[36massets/login-DCTn8wad.js                 [39m[1m[2m  6.06 kB[22m[1m[22m[2m │ gzip:  2.40 kB[22m
+[2mbuild/client/[22m[36massets/about-Dn66mk4y.js                 [39m[1m[2m  6.20 kB[22m[1m[22m[2m │ gzip:  2.11 kB[22m
+[2mbuild/client/[22m[36massets/privacy-policy-DHonPuIS.js        [39m[1m[2m  6.68 kB[22m[1m[22m[2m │ gzip:  2.49 kB[22m
+[2mbuild/client/[22m[36massets/detail-BVrN-gX8.js                [39m[1m[2m  6.84 kB[22m[1m[22m[2m │ gzip:  2.82 kB[22m
+[2mbuild/client/[22m[36massets/list-product-price-CpdD8Yia.js    [39m[1m[2m  6.94 kB[22m[1m[22m[2m │ gzip:  2.57 kB[22m
+[2mbuild/client/[22m[36massets/terms-C9Q-BAtL.js                 [39m[1m[2m  7.12 kB[22m[1m[22m[2m │ gzip:  2.41 kB[22m
+[2mbuild/client/[22m[36massets/contact-CCIjIC6y.js               [39m[1m[2m  7.30 kB[22m[1m[22m[2m │ gzip:  2.49 kB[22m
+[2mbuild/client/[22m[36massets/accordion-BKSqwKJd.js             [39m[1m[2m  8.22 kB[22m[1m[22m[2m │ gzip:  3.07 kB[22m
+[2mbuild/client/[22m[36massets/queryObserver-CHpWVpp3.js         [39m[1m[2m  8.34 kB[22m[1m[22m[2m │ gzip:  2.92 kB[22m
+[2mbuild/client/[22m[36massets/dialog-D6xnTSKz.js                [39m[1m[2m  8.78 kB[22m[1m[22m[2m │ gzip:  3.23 kB[22m
+[2mbuild/client/[22m[36massets/token-C3s-ryA4.js                 [39m[1m[2m  9.34 kB[22m[1m[22m[2m │ gzip:  3.82 kB[22m
+[2mbuild/client/[22m[36massets/index-DaIm-tVo.js                 [39m[1m[2m  9.41 kB[22m[1m[22m[2m │ gzip:  2.99 kB[22m
+[2mbuild/client/[22m[36massets/support-D7F_hLu7.js               [39m[1m[2m  9.49 kB[22m[1m[22m[2m │ gzip:  2.98 kB[22m
+[2mbuild/client/[22m[36massets/root-C0KNYnA4.js                  [39m[1m[2m 10.01 kB[22m[1m[22m[2m │ gzip:  4.15 kB[22m
+[2mbuild/client/[22m[36massets/index-C-ggkZNd.js                 [39m[1m[2m 10.89 kB[22m[1m[22m[2m │ gzip:  3.93 kB[22m
+[2mbuild/client/[22m[36massets/index-D__jo0Pp.js                 [39m[1m[2m 12.02 kB[22m[1m[22m[2m │ gzip:  4.81 kB[22m
+[2mbuild/client/[22m[36massets/detail-BySEIKxL.js                [39m[1m[2m 12.14 kB[22m[1m[22m[2m │ gzip:  3.13 kB[22m
+[2mbuild/client/[22m[36massets/index-CZSL1dGj.js                 [39m[1m[2m 13.09 kB[22m[1m[22m[2m │ gzip:  4.33 kB[22m
+[2mbuild/client/[22m[36massets/locale--H6AMHi-.js                [39m[1m[2m 15.61 kB[22m[1m[22m[2m │ gzip:  5.71 kB[22m
+[2mbuild/client/[22m[36massets/Combination-B9kzCX0f.js           [39m[1m[2m 16.73 kB[22m[1m[22m[2m │ gzip:  6.35 kB[22m
+[2mbuild/client/[22m[36massets/profile-DZ8VOSna.js               [39m[1m[2m 18.80 kB[22m[1m[22m[2m │ gzip:  5.82 kB[22m
+[2mbuild/client/[22m[36massets/utils-CDN07tui.js                 [39m[1m[2m 25.51 kB[22m[1m[22m[2m │ gzip:  8.18 kB[22m
+[2mbuild/client/[22m[36massets/index-DpAPy1Xp.js                 [39m[1m[2m 27.70 kB[22m[1m[22m[2m │ gzip: 10.68 kB[22m
+[2mbuild/client/[22m[36massets/use-form-mutation-BOslCPzP.js     [39m[1m[2m 28.46 kB[22m[1m[22m[2m │ gzip: 10.62 kB[22m
+[2mbuild/client/[22m[36massets/index-6GCZ0WRV.js                 [39m[1m[2m 32.91 kB[22m[1m[22m[2m │ gzip:  7.44 kB[22m
+[2mbuild/client/[22m[36massets/chunk-B2C6BT5G-DmpCxn9M.js        [39m[1m[2m 61.79 kB[22m[1m[22m[2m │ gzip: 15.64 kB[22m
+[2mbuild/client/[22m[36massets/axios-gh_ntb8v.js                 [39m[1m[2m 65.59 kB[22m[1m[22m[2m │ gzip: 23.35 kB[22m
+[2mbuild/client/[22m[36massets/schemas-CMqKZePu.js               [39m[1m[2m 81.57 kB[22m[1m[22m[2m │ gzip: 22.11 kB[22m
+[2mbuild/client/[22m[36massets/history-CZipc9AT.js               [39m[1m[2m 89.54 kB[22m[1m[22m[2m │ gzip: 26.11 kB[22m
+[2mbuild/client/[22m[36massets/index-C39pwquS.js                 [39m[1m[2m103.40 kB[22m[1m[22m[2m │ gzip: 31.93 kB[22m
+[2mbuild/client/[22m[36massets/chunk-JMJ3UQ3L-DSzG4IWr.js        [39m[1m[2m126.01 kB[22m[1m[22m[2m │ gzip: 42.46 kB[22m
+[2mbuild/client/[22m[36massets/slug-Ja81lA0l.js                  [39m[1m[2m208.62 kB[22m[1m[22m[2m │ gzip: 49.35 kB[22m
+[2mbuild/client/[22m[36massets/entry.client-CwwYywfV.js          [39m[1m[2m240.79 kB[22m[1m[22m[2m │ gzip: 76.06 kB[22m
+[32m✓ built in 24.58s[39m
+[36mvite v6.4.1 [32mbuilding SSR bundle for production...[36m[39m
+transforming...
+../../packages/ui/src/components/ui/select.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/calendar.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/separator.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/accordion.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/label.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/popover.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/tabs.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/tooltip.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/dialog.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/avatar.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+../../packages/ui/src/components/ui/dropdown-menu.tsx (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+"MoonIcon", "NewspaperIcon" and "SunIcon" are imported from external module "lucide-react" but never used in "app/components/header.tsx".
+[32m✓[39m 1242 modules transformed.
+rendering chunks...
+[2mbuild/server/[22m[32m.vite/manifest.json               [39m[1m[2m    0.23 kB[22m[1m[22m
+[2mbuild/server/[22m[35massets/server-build-t809QB5h.css  [39m[1m[2m  144.50 kB[22m[1m[22m
+[2mbuild/server/[22m[36mindex.js                          [39m[1m[33m1,079.23 kB[39m[22m
+
+[32m✓[39m 1 asset cleaned from React Router server build.
+[2mbuild\server\assets\server-build-t809QB5h.css[22m
+
+[32m✓ built in 6.83s[39m

@@ -27,35 +27,12 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   DATABASE_URL: Env.schema.string(),
 
-  S3_REGION: Env.schema.string(),
-  S3_ACCESS_KEY_ID: Env.schema.string(),
-  S3_SECRET_ACCESS_KEY: Env.schema.string(),
-  S3_BUCKET_NAME: Env.schema.string(),
-  S3_URL: Env.schema.string(),
+  APPWRITE_ENDPOINT: Env.schema.string(),
+  APPWRITE_PROJECT_ID: Env.schema.string(),
+  APPWRITE_API_KEY: Env.schema.string(),
+  APPWRITE_STORAGE_BUCKET_ID: Env.schema.string(),
 
-  /*
-  |----------------------------------------------------------
-  | Variables for configuring the drive package
-  |----------------------------------------------------------
-  */
-  DRIVE_DISK: Env.schema.enum(['s3', 'spaces', 'r2'] as const),
-  AWS_ACCESS_KEY_ID: Env.schema.string(),
-  AWS_SECRET_ACCESS_KEY: Env.schema.string(),
-  AWS_REGION: Env.schema.string(),
-  S3_BUCKET: Env.schema.string(),
-  S3_ENDPOINT: Env.schema.string(),
-
-  // SPACES_KEY: Env.schema.string(),
-  // SPACES_SECRET: Env.schema.string(),
-  // SPACES_REGION: Env.schema.string(),
-  // SPACES_BUCKET: Env.schema.string(),
-  // SPACES_ENDPOINT: Env.schema.string(),
-  // R2_KEY: Env.schema.string(),
-  // R2_SECRET: Env.schema.string(),
-  // R2_BUCKET: Env.schema.string(),
-  // R2_ENDPOINT: Env.schema.string(),
-
-  VITE_S3_URL: Env.schema.string({ format: 'url' }),
+  // VITE_S3_URL: Env.schema.string({ format: 'url' }),
 
   DIGIFLAZZ_API_KEY: Env.schema.string(),
   DIGIFLAZZ_USERNAME: Env.schema.string(),

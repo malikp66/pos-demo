@@ -1,121 +1,81 @@
 import type { DepositStatus, PaymentMethodType } from '@repo/db/types'
-import { DataTable } from '@repo/ui/components/data-table'
-import { Button } from '@repo/ui/components/ui/button'
 import { Calendar } from '@repo/ui/components/ui/calendar'
-import { Input } from '@repo/ui/components/ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components/ui/popover'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@repo/ui/components/ui/select'
+import { cn } from '@repo/ui/lib/utils'
 import { useQuery } from '@tanstack/react-query'
-import type { ColumnDef } from '@tanstack/react-table'
-import { CalendarIcon, EyeIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { useAtomValue } from 'jotai'
+import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  CheckCircle2Icon,
+  ClockIcon,
+  CreditCardIcon,
+  PrinterIcon,
+  RefreshCwIcon,
+  XCircleIcon,
+} from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { userAtom } from '~/store/user'
 import { apiClient } from '~/utils/axios'
 import { formatDate, formatPrice } from '~/utils/format'
 
-const columns: ColumnDef<DepositHistoryData>[] = [
-  {
-    accessorKey: 'deposit_id',
-    header: 'ID Deposit',
-    cell: ({ row }) => (
-      <div className="flex items-center gap-2">
-        <code className="px-2 py-1 bg-muted rounded text-xs font-mono">
-          {row.original.deposit_id}
-        </code>
-        <Link
-          to={`/user/deposit/history/${row.original.deposit_id}`}
-          className="text-primary hover:text-primary/80"
-        >
-          <EyeIcon className="w-4 h-4" />
-        </Link>
-      </div>
-    ),
-  },
-  {
-    accessorKey: 'amount_pay',
-    header: 'Jumlah Bayar',
-    cell: ({ row }) => (
-      <span className="font-semibold">{formatPrice(row.original.amount_pay)}</span>
-    ),
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status',
-    cell: ({ row }) => {
-      const status = row.original.status
-      const statusConfig: Record<string, string> = {
-        pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-800/30 dark:text-yellow-400',
-        success: 'bg-green-100 text-green-800 dark:bg-green-800/30 dark:text-green-400',
-        completed: 'bg-green-100 text-green-800 dark:bg-green-800/30 dark:text-green-400',
-        failed: 'bg-red-100 text-red-800 dark:bg-red-800/30 dark:text-red-400',
-        expired: 'bg-gray-100 text-gray-800 dark:bg-gray-800/30 dark:text-gray-400',
-      }
+// ─── Status Helpers ────────────────────────────────────────────────────────────
 
-      return (
-        <span
-          className={`px-2 py-1 rounded-full text-xs font-semibold ${statusConfig[status] || statusConfig.failed}`}
-        >
-          {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
-      )
-    },
-  },
-  {
-    accessorKey: 'payment_method.name',
-    header: 'Metode Pembayaran',
-    cell: ({ row }) => (
-      <div className="flex items-center gap-2">
-        <span className="text-sm">{row.original.payment_method.name}</span>
-        <span className="text-xs text-muted-foreground bg-muted px-1 py-0.5 rounded">
-          {row.original.payment_method.type.replace('_', ' ').toUpperCase()}
-        </span>
-      </div>
-    ),
-  },
-  {
-    accessorKey: 'created_at',
-    header: 'Tanggal Dibuat',
-    cell: ({ row }) => <span className="text-sm">{formatDate(row.original.created_at)}</span>,
-  },
-  {
-    accessorKey: 'expired_at',
-    header: 'Tanggal Kadaluarsa',
-    cell: ({ row }) => (
-      <span className="text-sm">
-        {row.original.expired_at ? formatDate(row.original.expired_at) : '-'}
-      </span>
-    ),
-  },
-]
+function getStatusConfig(status: string) {
+  switch (status) {
+    case 'success':
+    case 'completed':
+      return {
+        label: 'Sukses',
+        color: 'text-green-500',
+        icon: <CheckCircle2Icon className="w-4 h-4 text-green-500" />,
+      }
+    case 'pending':
+      return {
+        label: 'Pending',
+        color: 'text-yellow-500',
+        icon: <ClockIcon className="w-4 h-4 text-yellow-500" />,
+      }
+    case 'expired':
+      return {
+        label: 'Expired',
+        color: 'text-zinc-400',
+        icon: <XCircleIcon className="w-4 h-4 text-zinc-400" />,
+      }
+    default:
+      return {
+        label: 'Gagal',
+        color: 'text-red-500',
+        icon: <XCircleIcon className="w-4 h-4 text-red-500" />,
+      }
+  }
+}
+
+// ─── Component ─────────────────────────────────────────────────────────────────
 
 export default function DepositHistory() {
+  const navigate = useNavigate()
+  const user = useAtomValue(userAtom)
+
   const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState(10)
-  const [filter, setFilter] = useState<{
-    deposit_id: string
-    start_date: Date | undefined
-    end_date: Date | undefined
-  }>({
-    deposit_id: '',
-    start_date: undefined,
-    end_date: undefined,
+  const [showCalendar, setShowCalendar] = useState(false)
+  const [dateRange, setDateRange] = useState<{ start: Date | undefined; end: Date | undefined }>({
+    start: undefined,
+    end: undefined,
   })
+  const [pickingEnd, setPickingEnd] = useState(false)
 
   const depositHistory = useQuery({
-    queryKey: ['depositHistory', page, limit, filter],
+    queryKey: ['depositHistory', page, dateRange],
     queryFn: async () =>
       apiClient
         .get<DepositHistoryResponse>('/deposit/history', {
           params: {
             page,
-            limit,
-            ...filter,
+            limit: 20,
+            start_date: dateRange.start?.toISOString().split('T')[0],
+            end_date: dateRange.end?.toISOString().split('T')[0],
           },
         })
         .then((res) => res.data)
@@ -124,146 +84,222 @@ export default function DepositHistory() {
         }),
   })
 
-  useEffect(() => {
-    //   set ke satu jika ada filter yang berubah
-    if (filter.deposit_id || filter.start_date || filter.end_date) {
-      setPage(1)
-    }
-  }, [filter])
+  const deposits = depositHistory.data?.data || []
+  const pagination = depositHistory.data?.meta.pagination
+  const balance = user.isSuccess && user.data ? user.data.balance : null
+
+  const handlePrint = () => window.print()
+  const clearDateFilter = () => {
+    setDateRange({ start: undefined, end: undefined })
+    setShowCalendar(false)
+    setPickingEnd(false)
+  }
 
   return (
-    <>
-      <section id="header">
-        <div className="md:text-left">
-          <h1 className="text-2xl md:text-3xl font-bold mb-2">Detail Deposit</h1>
-          <p className="text-muted-foreground">Informasi lengkap tentang deposit Anda</p>
+    <div className="space-y-4">
+      {/* Page Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate(-1)}
+            className="p-2 rounded-full bg-muted/70 hover:bg-muted transition-colors active:scale-95"
+          >
+            <ArrowLeftIcon className="w-5 h-5" />
+          </button>
+          <h1 className="text-lg font-bold text-foreground">Mutasi Saldo</h1>
         </div>
-      </section>
-      <section>
-        <div className="flex flex-col md:flex-row gap-4">
-          <Input
-            type="text"
-            placeholder="Cari ID Deposit"
-            value={filter.deposit_id}
-            onChange={(e) => setFilter({ ...filter, deposit_id: e.target.value })}
-            className="w-full max-w-xs"
-          />
-          <Popover>
+
+        {/* Action Buttons */}
+        <div className="flex items-center gap-2">
+          {/* Calendar */}
+          <Popover open={showCalendar} onOpenChange={setShowCalendar}>
             <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                data-empty={!filter.start_date}
-                className="data-[empty=true]:text-muted-foreground justify-start text-left font-normal border-border flex-1"
+              <button
+                className={cn(
+                  'p-2.5 rounded-xl border transition-colors active:scale-95',
+                  dateRange.start
+                    ? 'bg-primary/10 border-primary/30 text-primary'
+                    : 'bg-card border-border text-muted-foreground hover:text-foreground hover:bg-muted',
+                )}
               >
-                <CalendarIcon />
-                {filter.start_date ? formatDate(filter.start_date) : 'Pilih Tanggal Mulai'}
-              </Button>
+                <CalendarIcon className="w-4 h-4" />
+              </button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
+            <PopoverContent className="w-auto p-0" align="end">
+              <div className="p-3 border-b border-border">
+                <p className="text-xs font-semibold text-muted-foreground">
+                  {!pickingEnd ? 'Pilih tanggal mulai' : 'Pilih tanggal berakhir'}
+                </p>
+                {dateRange.start && (
+                  <p className="text-xs text-foreground mt-0.5">
+                    Mulai: {dateRange.start.toLocaleDateString('id-ID')}
+                    {dateRange.end && ` — Akhir: ${dateRange.end.toLocaleDateString('id-ID')}`}
+                  </p>
+                )}
+              </div>
               <Calendar
                 mode="single"
-                selected={filter.start_date}
-                onSelect={(date) =>
-                  setFilter({
-                    ...filter,
-                    start_date: date,
-                  })
-                }
+                selected={pickingEnd ? dateRange.end : dateRange.start}
+                onSelect={(d) => {
+                  if (!pickingEnd) {
+                    setDateRange({ start: d, end: undefined })
+                    setPickingEnd(true)
+                  } else {
+                    setDateRange((prev) => ({ ...prev, end: d }))
+                    setShowCalendar(false)
+                    setPickingEnd(false)
+                    setPage(1)
+                  }
+                }}
               />
+              {dateRange.start && (
+                <div className="p-2 border-t border-border">
+                  <button
+                    onClick={clearDateFilter}
+                    className="w-full text-xs text-muted-foreground hover:text-foreground py-1 transition-colors"
+                  >
+                    Reset filter tanggal
+                  </button>
+                </div>
+              )}
             </PopoverContent>
           </Popover>
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                data-empty={!filter.end_date}
-                className="data-[empty=true]:text-muted-foreground justify-start text-left font-normal border-border flex-1"
+
+          {/* Print */}
+          <button
+            onClick={handlePrint}
+            className="p-2.5 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted transition-colors active:scale-95"
+          >
+            <PrinterIcon className="w-4 h-4" />
+          </button>
+
+          {/* Refresh */}
+          <button
+            onClick={() => depositHistory.refetch()}
+            className={cn(
+              'p-2.5 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted transition-colors active:scale-95',
+              depositHistory.isFetching && 'animate-spin text-primary border-primary/30',
+            )}
+          >
+            <RefreshCwIcon className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Balance Card */}
+      <div className="rounded-2xl bg-zinc-900 dark:bg-zinc-900 text-white p-5 shadow-md">
+        <p className="text-xs font-medium text-zinc-400 mx-auto text-center mb-1">Saldo Saat Ini</p>
+        <p className="text-2xl font-extrabold text-center text-primary tracking-tight">
+          {balance !== null ? formatPrice(balance) : '—'}
+        </p>
+      </div>
+
+      {/* Active date filter indicator */}
+      {dateRange.start && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <CalendarIcon className="w-3 h-3" />
+          <span>
+            Filter: {dateRange.start.toLocaleDateString('id-ID')}
+            {dateRange.end ? ` — ${dateRange.end.toLocaleDateString('id-ID')}` : ''}
+          </span>
+          <button onClick={clearDateFilter} className="text-primary hover:underline ml-auto">
+            Hapus
+          </button>
+        </div>
+      )}
+
+      {/* Section Label */}
+      <p className="text-[11px] font-bold uppercase text-muted-foreground tracking-widest pt-1">
+        Riwayat Mutasi
+      </p>
+
+      {/* Loading */}
+      {depositHistory.isLoading && (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-card border border-border/50 rounded-2xl p-4 animate-pulse">
+              <div className="flex justify-between">
+                <div className="space-y-2">
+                  <div className="w-28 h-4 bg-muted rounded" />
+                  <div className="w-20 h-3 bg-muted rounded" />
+                </div>
+                <div className="text-right space-y-2">
+                  <div className="w-24 h-4 bg-muted rounded" />
+                  <div className="w-16 h-3 bg-muted rounded ml-auto" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Empty */}
+      {depositHistory.isSuccess && deposits.length === 0 && (
+        <div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground">
+          <CreditCardIcon className="w-10 h-10 mb-3 opacity-30" />
+          <p className="text-sm">Belum ada mutasi</p>
+        </div>
+      )}
+
+      {/* History Cards */}
+      {depositHistory.isSuccess && deposits.length > 0 && (
+        <div className="space-y-3">
+          {deposits.map((item) => {
+            const statusInfo = getStatusConfig(item.status)
+            return (
+              <Link
+                key={item.id}
+                to={`/user/deposit/history/${item.deposit_id}`}
+                className="flex items-center justify-between bg-card border border-border/50 rounded-2xl p-4 shadow-sm hover:shadow-md hover:border-border transition-all"
               >
-                <CalendarIcon />
-                {filter.end_date ? formatDate(filter.end_date) : 'Pilih Tanggal Berakhir'}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0">
-              <Calendar
-                mode="single"
-                selected={filter.end_date}
-                onSelect={(date) =>
-                  setFilter({
-                    ...filter,
-                    end_date: date,
-                  })
-                }
-              />
-            </PopoverContent>
-          </Popover>
-          <Select value={limit.toString()} onValueChange={(value) => setLimit(Number(value))}>
-            <SelectTrigger>
-              <SelectValue placeholder="Limit">{limit}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="5">5 per halaman</SelectItem>
-              <SelectItem value="10">10 per halaman</SelectItem>
-              <SelectItem value="20">20 per halaman</SelectItem>
-              <SelectItem value="50">50 per halaman</SelectItem>
-              <SelectItem value="100">100 per halaman</SelectItem>
-            </SelectContent>
-          </Select>
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm text-foreground truncate">Top Up Saldo</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {formatDate(item.created_at)} · {item.payment_method.name}
+                  </p>
+                </div>
+                <div className="text-right shrink-0 ml-3">
+                  <p className="font-bold text-sm text-foreground">
+                    +{formatPrice(item.amount_pay)}
+                  </p>
+                  <div className={cn('flex items-center gap-1 justify-end mt-1', statusInfo.color)}>
+                    {statusInfo.icon}
+                    <span className="text-xs font-semibold">{statusInfo.label}</span>
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
         </div>
-        {depositHistory.isLoading && (
-          <div className="flex items-center justify-center h-64">
-            <p className="text-muted-foreground">Loading...</p>
-          </div>
-        )}
+      )}
 
-        {depositHistory.isError && (
-          <div className="flex items-center justify-center h-64">
-            <p className="text-red-500">{depositHistory.error.message || 'Terjadi kesalahan'}</p>
-          </div>
-        )}
-
-        {depositHistory.isSuccess && (
-          <div className="grid mt-4">
-            <DataTable columns={columns} data={depositHistory.data?.data} />
-          </div>
-        )}
-
-        <div className="flex justify-between gap-4 mt-4">
-          <div>
-            <p className="text-sm">
-              Page {depositHistory.data?.meta.pagination.page} of{' '}
-              {depositHistory.data?.meta.pagination.total_pages}
-            </p>
-          </div>
-          <div className="flex gap-4 items-center">
-            <Button
-              size="sm"
-              variant="outline"
-              className="border-border"
-              disabled={page <= 1}
-              onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
-            >
-              Previous
-            </Button>
-            <span className="font-bold">{depositHistory.data?.meta.pagination.page}</span>
-            <Button
-              size="sm"
-              variant="outline"
-              className="border-border"
-              disabled={page >= (depositHistory.data?.meta.pagination.total_pages ?? 1)}
-              onClick={() =>
-                setPage((prev) =>
-                  Math.min(prev + 1, depositHistory.data?.meta.pagination.total_pages ?? 1),
-                )
-              }
-            >
-              Next
-            </Button>
-          </div>
+      {/* Pagination */}
+      {pagination && pagination.total_pages > 1 && (
+        <div className="flex items-center justify-between pt-2">
+          <button
+            onClick={() => setPage((p) => Math.max(p - 1, 1))}
+            disabled={page <= 1}
+            className="px-4 py-2 rounded-xl bg-card border border-border text-sm font-medium disabled:opacity-40 hover:bg-muted transition-colors active:scale-95"
+          >
+            ← Sebelumnya
+          </button>
+          <span className="text-sm text-muted-foreground">
+            {page} / {pagination.total_pages}
+          </span>
+          <button
+            onClick={() => setPage((p) => Math.min(p + 1, pagination.total_pages))}
+            disabled={page >= pagination.total_pages}
+            className="px-4 py-2 rounded-xl bg-card border border-border text-sm font-medium disabled:opacity-40 hover:bg-muted transition-colors active:scale-95"
+          >
+            Selanjutnya →
+          </button>
         </div>
-      </section>
-    </>
+      )}
+    </div>
   )
 }
+
+// ─── Types ─────────────────────────────────────────────────────────────────────
 
 export interface DepositHistoryResponse {
   success: boolean

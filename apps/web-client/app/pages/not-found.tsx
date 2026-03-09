@@ -1,41 +1,53 @@
-import { Button } from '@repo/ui/components/ui/button'
-import { Home, Search, TriangleAlert } from 'lucide-react'
-import { Link } from 'react-router'
+import { HomeIcon, SearchIcon } from 'lucide-react'
 
 export default function NotFound() {
   return (
-    <div className="md:max-w-7xl mx-auto">
-      <section className="relative overflow-hidden rounded-2xl bg-linear-to-br from-primary/10 via-secondary/10 to-transparent p-8 md:p-12 border border-border text-center">
-        <div className="relative z-10 flex flex-col items-center">
-          <div className="inline-flex items-center gap-2 text-xs md:text-sm text-primary font-medium bg-primary/10 px-3 py-1 rounded-full">
-            <TriangleAlert className="size-4" />
-            Halaman Tidak Ditemukan
-          </div>
-          <h1 className="mt-4 text-4xl md:text-6xl font-extrabold tracking-tight text-foreground">
-            404
-          </h1>
-          <p className="mt-3 md:mt-4 text-sm md:text-base text-muted-foreground max-w-2xl">
-            Maaf, kami tidak dapat menemukan halaman yang Anda cari. Link mungkin salah atau halaman
-            telah dipindahkan.
-          </p>
+    <main className="min-h-screen flex flex-col items-center justify-center bg-background px-4 py-12">
+      {/* Glow BG */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-primary/10 blur-[120px]" />
+        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] rounded-full bg-amber-300/15 blur-[100px]" />
+      </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button asChild>
-              <Link to="/">
-                <Home className="mr-2 size-4" /> Kembali ke Beranda
-              </Link>
-            </Button>
-            <Link
-              to="/contact"
-              className="inline-flex items-center justify-center rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition"
-            >
-              <Search className="mr-2 size-4" /> Butuh bantuan? Kontak Kami
-            </Link>
-          </div>
+      <div className="relative z-10 flex flex-col items-center text-center max-w-sm w-full">
+        {/* Logo */}
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 shadow-inner ring-1 ring-primary/20">
+          <img src="/gands-logo.png" alt="Gands" className="w-10 object-contain" />
         </div>
 
-        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-      </section>
-    </div>
+        {/* Error Code */}
+        <div className="text-7xl font-black text-foreground tracking-tighter mb-2 leading-none">
+          404
+        </div>
+
+        {/* Badge */}
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-4 bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+          Halaman Tidak Ditemukan
+        </div>
+
+        {/* Message */}
+        <p className="text-muted-foreground text-sm leading-relaxed mb-8 max-w-[280px]">
+          Maaf, halaman yang Anda cari tidak ada, atau mungkin sudah dipindahkan ke tempat lain.
+        </p>
+
+        {/* Actions */}
+        <div className="flex flex-col gap-3 w-full">
+          <a
+            href="/"
+            className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all active:scale-[0.98]"
+          >
+            <HomeIcon className="w-4 h-4" />
+            Kembali ke Beranda
+          </a>
+          <a
+            href="javascript:history.back()"
+            className="w-full h-11 rounded-xl border border-border bg-card text-foreground font-medium text-sm flex items-center justify-center gap-2 hover:bg-muted transition-colors active:scale-[0.98]"
+          >
+            ← Halaman Sebelumnya
+          </a>
+        </div>
+      </div>
+    </main>
   )
 }

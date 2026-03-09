@@ -78,7 +78,7 @@ export type LoaderProps = {
 }
 
 const Loader = ({
-  color = '#29d',
+  color = '#f97316',
   height = 3,
   crawl,
   crawlSpeed,

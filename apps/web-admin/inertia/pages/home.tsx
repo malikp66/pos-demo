@@ -15,6 +15,7 @@ import { cn } from '@repo/ui/lib/utils'
 import type { ColumnDef } from '@tanstack/react-table'
 import { useEffect, useState } from 'react'
 import type HomeController from '#controllers/home_controller'
+import DigiflazzWidget from '~/components/home/digiflazz-widget'
 import AdminLayout from '~/components/layout/admin-layout'
 import { formatDate, formatPrice } from '~/utils'
 
@@ -206,6 +207,10 @@ export default function Home(props: Props) {
             All
           </Button>
         </div>
+      </div>
+
+      <div className="mt-6">
+        <DigiflazzWidget />
       </div>
 
       <div className="grid gap-4 mt-6 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">

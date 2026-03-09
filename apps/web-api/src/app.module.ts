@@ -3,6 +3,7 @@ import { BullBoardModule } from '@bull-board/nestjs'
 import { BullModule } from '@nestjs/bullmq'
 import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
+import { AdminModule } from './admin/admin.module'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
 import { AuthModule } from './auth/auth.module'
@@ -14,7 +15,6 @@ import { HomeModule } from './home/home.module'
 import { AtlanticModule } from './integrations/h2h/atlantic/atlantic.module'
 import { DigiflazzModule } from './integrations/h2h/digiflazz/digiflazz.module'
 import { PaymentGatewayModule } from './integrations/payment-gateway/payment-gateway.module'
-import { OffersModule } from './offers/offers.module'
 import { OrderModule } from './order/order.module'
 import { PaymentsModule } from './payments/payments.module'
 import { ProductCategoriesModule } from './product-categories/product-categories.module'
@@ -43,7 +43,6 @@ import { UserModule } from './user/user.module'
     DatabaseModule,
     AuthModule,
     UserModule,
-    HomeModule,
     OrderModule,
     DepositModule,
     ProductCategoriesModule,
@@ -54,10 +53,11 @@ import { UserModule } from './user/user.module'
     DigiflazzModule,
     AtlanticModule,
     ProductsModule,
-    OffersModule,
     StorageModule,
     SettingsModule,
     BlogModule,
+    AdminModule,
+    HomeModule,
   ],
   controllers: [AppController],
   providers: [AppService],

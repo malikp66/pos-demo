@@ -2,7 +2,6 @@ import { relations } from 'drizzle-orm'
 import { boolean, integer, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
 import { balanceMutations } from './balance_mutations'
 import { deposits } from './deposits'
-import { offerOnOrders, offerUsers } from './offers'
 import { orders } from './orders'
 import { UserRegisteredType, UserRole, userRegisteredTypeEnum, userRoleEnum } from './pg-enums'
 import { sessions } from './sessions'
@@ -41,6 +40,4 @@ export const userRelations = relations(users, ({ many }) => ({
   deposits: many(deposits),
   balance_mutations: many(balanceMutations),
   orders: many(orders),
-  offer_users: many(offerUsers),
-  offer_on_orders: many(offerOnOrders),
 }))

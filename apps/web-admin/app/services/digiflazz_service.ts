@@ -25,14 +25,31 @@ export class DigiflazzService {
         sign: this.generateSignature('depo'),
       })
 
-      return {
-        saldo: response.data.data.deposit,
-      }
+      return response.data.data
     } catch (error) {
       if (isAxiosError(error)) {
         throw new Error(`Digiflazz API Error: ${error.response?.data?.message || error.message}`)
       }
 
+      throw error
+    }
+  }
+
+  public async createDeposit(amount: number, bank: string, owner_name: string) {
+    try {
+      const response = await this.apiClient.post('/deposit', {
+        username: this.username,
+        amount,
+        Bank: bank,
+        owner_name,
+        sign: this.generateSignature('deposit'),
+      })
+
+      return response.data.data
+    } catch (error) {
+      if (isAxiosError(error)) {
+        throw new Error(`Digiflazz API Error: ${error.response?.data?.message || error.message}`)
+      }
       throw error
     }
   }

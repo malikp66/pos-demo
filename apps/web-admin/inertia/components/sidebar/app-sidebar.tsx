@@ -14,15 +14,11 @@ import {
   ArrowLeftRight,
   BanknoteArrowDown,
   Command,
-  DollarSignIcon,
   FileTextIcon,
-  LayoutGrid,
-  NewspaperIcon,
   PenIcon,
   RefreshCcwIcon,
   Settings2Icon,
   ShoppingBagIcon,
-  TicketIcon,
   UserIcon,
 } from 'lucide-react'
 import type * as React from 'react'
@@ -65,10 +61,6 @@ const data = {
         {
           title: 'E-Wallet',
           url: '/admin/product-categories/e-wallet',
-        },
-        {
-          title: 'Voucher',
-          url: '/admin/product-categories/voucher',
         },
         {
           title: 'App Premium',
@@ -155,44 +147,6 @@ const data = {
       items: [],
     },
     {
-      title: 'Payments',
-      url: '#',
-      icon: DollarSignIcon,
-      items: [
-        {
-          title: 'Categories',
-          url: '/admin/payments/categories',
-        },
-        {
-          title: 'Payment Methods',
-          url: '/admin/payments/methods',
-        },
-      ],
-    },
-    {
-      title: 'Offers',
-      url: '#',
-      icon: TicketIcon,
-      items: [
-        {
-          title: 'Vouchers',
-          url: '/admin/offers/voucher',
-        },
-        {
-          title: 'Flash Sales',
-          url: '/admin/offers/flash-sale',
-        },
-        {
-          title: 'Discounts',
-          url: '/admin/offers/discount',
-        },
-        {
-          title: 'Offers History',
-          url: '/admin/offers/history',
-        },
-      ],
-    },
-    {
       title: 'Deposits',
       url: '/admin/deposits',
       icon: BanknoteArrowDown,
@@ -216,43 +170,8 @@ const data = {
       icon: UserIcon,
       items: [],
     },
-    {
-      title: 'Blog',
-      url: '#',
-      icon: NewspaperIcon,
-      items: [
-        {
-          title: 'Articles',
-          url: '/admin/blog/articles',
-        },
-        {
-          title: 'Categories',
-          url: '/admin/blog/categories',
-        },
-      ],
-    },
   ],
   config: [
-    {
-      title: 'Home',
-      url: '#',
-      icon: LayoutGrid,
-      isActive: true,
-      items: [
-        {
-          title: 'Home Product Sections',
-          url: '/admin/config/home/product-sections',
-        },
-        {
-          title: 'Home Fast Menu',
-          url: '/admin/config/home/fast-menu',
-        },
-        {
-          title: 'Banner',
-          url: '/admin/config/home/banner',
-        },
-      ],
-    },
     {
       title: 'Settings',
       url: '#',

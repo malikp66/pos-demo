@@ -2,7 +2,7 @@ import type { UserRole } from '@repo/db/types'
 import { atomWithQuery } from 'jotai-tanstack-query'
 import { apiClient } from '~/utils/axios'
 
-export const userAtom = atomWithQuery<UserMe>((_) => {
+export const userAtom = atomWithQuery<UserMe | null>((_) => {
   return {
     queryKey: ['userAtom'],
     queryFn: async () =>
@@ -11,9 +11,7 @@ export const userAtom = atomWithQuery<UserMe>((_) => {
         .then((res) => res.data.data)
         .catch((error) => {
           if (error.response?.status === 401) {
-            throw new Error('Unauthorized access - please log in again', {
-              cause: error,
-            })
+            return null
           } else {
             throw new Error('Failed to fetch user data', {
               cause: error,

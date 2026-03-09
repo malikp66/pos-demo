@@ -11,6 +11,12 @@ const digiflazzQueryValidator = vine.object({
   type: vine.string().optional(),
 })
 
+const digiflazzDepositValidator = vine.object({
+  amount: vine.number().min(10000),
+  bank: vine.string(),
+  owner_name: vine.string(),
+})
+
 export default class ProvidersController {
   async digiflazzProducts(ctx: HttpContext) {
     const query = await ctx.request.validateUsing(vine.compile(digiflazzQueryValidator), {
@@ -33,5 +39,18 @@ export default class ProvidersController {
     return ctx.response.json({
       data,
     })
+  }
+
+  async digiflazzBalance(ctx: HttpContext) {
+    const digiflazz = new DigiflazzService(axios)
+    const data = await digiflazz.checkSaldo()
+    return ctx.response.json({ data })
+  }
+
+  async createDigiflazzDeposit(ctx: HttpContext) {
+    const payload = await ctx.request.validateUsing(vine.compile(digiflazzDepositValidator))
+    const digiflazz = new DigiflazzService(axios)
+    const data = await digiflazz.createDeposit(payload.amount, payload.bank, payload.owner_name)
+    return ctx.response.json({ data })
   }
 }

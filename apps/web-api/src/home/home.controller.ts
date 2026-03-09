@@ -1,27 +1,55 @@
 import { Controller, Get } from '@nestjs/common'
-import type { HomeService } from './home.service'
+import { asc, eq } from '@repo/db'
+import { tb } from '@repo/db/types'
+import { SendResponse } from '../common/utils/response'
+import type { DatabaseService } from '../database/database.service'
+import type { StorageService } from '../storage/storage.service'
 
 @Controller('home')
 export class HomeController {
-  constructor(private readonly homeService: HomeService) {}
+  constructor(
+    private readonly databaseService: DatabaseService,
+    private readonly storageService: StorageService,
+  ) {}
 
-  @Get('/banners')
-  async getBanners() {
-    return this.homeService.getBanners()
-  }
+  @Get('products')
+  async getHomeProducts() {
+    const categories = await this.databaseService.db.query.productCategories.findMany({
+      where: eq(tb.productCategories.is_available, true),
+      orderBy: asc(tb.productCategories.name),
+      columns: {
+        id: true,
+        name: true,
+        slug: true,
+        type: true,
+        image_url: true,
+        publisher: true,
+        is_featured: true,
+        label: true,
+      },
+    })
 
-  @Get('/fast-menus')
-  async getFastMenus() {
-    return this.homeService.getFastMenus()
-  }
+    const groupedByType = categories.reduce(
+      (acc, curr) => {
+        const typeStr = curr.type || 'LAINNYA'
+        if (!acc[typeStr]) {
+          acc[typeStr] = { items: [] }
+        }
 
-  @Get('/product-sections')
-  async getHomeProductSections() {
-    return this.homeService.getHomeProductSections()
-  }
+        acc[typeStr].items.push({
+          ...curr,
+          image_url: this.storageService.getFileUrl(curr.image_url),
+        })
+        return acc
+      },
+      {} as Record<string, { items: any[] }>,
+    )
 
-  @Get('/products')
-  async getProducts() {
-    return this.homeService.getProducts()
+    const data = Object.keys(groupedByType).map((key) => ({
+      name: key,
+      items: groupedByType[key].items,
+    }))
+
+    return SendResponse.success(data, 'Home products retrieved successfully')
   }
 }

@@ -1,0 +1,594 @@
+{
+  "tables": [
+    "app_config",
+    "article_categories",
+    "articles",
+    "balance_mutations",
+    "banners",
+    "deposits",
+    "file_manager",
+    "input_fields",
+    "input_on_category",
+    "inquiries",
+    "offer_on_orders",
+    "offer_payment_methods",
+    "offer_products",
+    "offer_users",
+    "offers",
+    "orders",
+    "payment_categories",
+    "payment_methods",
+    "payment_snapshots",
+    "product_categories",
+    "product_category_on_articles",
+    "product_grouping_to_product_categories",
+    "product_groupings",
+    "product_snapshots",
+    "product_sub_categories",
+    "products",
+    "sessions",
+    "users"
+  ],
+  "enums": [
+    {
+      "typname": "app_platform",
+      "enumlabel": "web"
+    },
+    {
+      "typname": "app_platform",
+      "enumlabel": "app"
+    },
+    {
+      "typname": "article_type",
+      "enumlabel": "article"
+    },
+    {
+      "typname": "article_type",
+      "enumlabel": "page"
+    },
+    {
+      "typname": "balance_mutation_ref_type",
+      "enumlabel": "order"
+    },
+    {
+      "typname": "balance_mutation_ref_type",
+      "enumlabel": "deposit"
+    },
+    {
+      "typname": "balance_mutation_ref_type",
+      "enumlabel": "withdrawal"
+    },
+    {
+      "typname": "balance_mutation_ref_type",
+      "enumlabel": "other"
+    },
+    {
+      "typname": "balance_mutation_type",
+      "enumlabel": "credit"
+    },
+    {
+      "typname": "balance_mutation_type",
+      "enumlabel": "debit"
+    },
+    {
+      "typname": "banner_location",
+      "enumlabel": "home_top"
+    },
+    {
+      "typname": "banner_location",
+      "enumlabel": "home_middle"
+    },
+    {
+      "typname": "banner_location",
+      "enumlabel": "home_bottom"
+    },
+    {
+      "typname": "banner_location",
+      "enumlabel": "category_top"
+    },
+    {
+      "typname": "banner_location",
+      "enumlabel": "category_middle"
+    },
+    {
+      "typname": "banner_location",
+      "enumlabel": "category_bottom"
+    },
+    {
+      "typname": "banner_location",
+      "enumlabel": "product_top"
+    },
+    {
+      "typname": "banner_location",
+      "enumlabel": "product_middle"
+    },
+    {
+      "typname": "banner_location",
+      "enumlabel": "product_bottom"
+    },
+    {
+      "typname": "deposit_status",
+      "enumlabel": "pending"
+    },
+    {
+      "typname": "deposit_status",
+      "enumlabel": "completed"
+    },
+    {
+      "typname": "deposit_status",
+      "enumlabel": "failed"
+    },
+    {
+      "typname": "deposit_status",
+      "enumlabel": "cancelled"
+    },
+    {
+      "typname": "deposit_status",
+      "enumlabel": "expired"
+    },
+    {
+      "typname": "input_field_type",
+      "enumlabel": "text"
+    },
+    {
+      "typname": "input_field_type",
+      "enumlabel": "number"
+    },
+    {
+      "typname": "input_field_type",
+      "enumlabel": "email"
+    },
+    {
+      "typname": "input_field_type",
+      "enumlabel": "password"
+    },
+    {
+      "typname": "input_field_type",
+      "enumlabel": "select"
+    },
+    {
+      "typname": "input_field_type",
+      "enumlabel": "radio"
+    },
+    {
+      "typname": "input_field_type",
+      "enumlabel": "checkbox"
+    },
+    {
+      "typname": "input_field_type",
+      "enumlabel": "textarea"
+    },
+    {
+      "typname": "inquiry_status",
+      "enumlabel": "AWAIT_CONFIRMATION"
+    },
+    {
+      "typname": "inquiry_status",
+      "enumlabel": "CONFIRMED"
+    },
+    {
+      "typname": "inquiry_status",
+      "enumlabel": "USED"
+    },
+    {
+      "typname": "inquiry_status",
+      "enumlabel": "EXPIRED"
+    },
+    {
+      "typname": "inquiry_status",
+      "enumlabel": "FAILED"
+    },
+    {
+      "typname": "inquiry_status",
+      "enumlabel": "CANCELED"
+    },
+    {
+      "typname": "login_is_from",
+      "enumlabel": "web"
+    },
+    {
+      "typname": "login_is_from",
+      "enumlabel": "mobile"
+    },
+    {
+      "typname": "login_is_from",
+      "enumlabel": "mobile_app"
+    },
+    {
+      "typname": "login_is_from",
+      "enumlabel": "desktop"
+    },
+    {
+      "typname": "offer_type",
+      "enumlabel": "discount"
+    },
+    {
+      "typname": "offer_type",
+      "enumlabel": "flash_sale"
+    },
+    {
+      "typname": "offer_type",
+      "enumlabel": "cashback"
+    },
+    {
+      "typname": "offer_type",
+      "enumlabel": "voucher"
+    },
+    {
+      "typname": "order_status",
+      "enumlabel": "none"
+    },
+    {
+      "typname": "order_status",
+      "enumlabel": "pending"
+    },
+    {
+      "typname": "order_status",
+      "enumlabel": "completed"
+    },
+    {
+      "typname": "order_status",
+      "enumlabel": "cancelled"
+    },
+    {
+      "typname": "order_status",
+      "enumlabel": "failed"
+    },
+    {
+      "typname": "payment_method_allow_access",
+      "enumlabel": "deposit"
+    },
+    {
+      "typname": "payment_method_allow_access",
+      "enumlabel": "order"
+    },
+    {
+      "typname": "payment_method_fee_type",
+      "enumlabel": "merchant"
+    },
+    {
+      "typname": "payment_method_fee_type",
+      "enumlabel": "buyer"
+    },
+    {
+      "typname": "payment_method_fee_type",
+      "enumlabel": "both"
+    },
+    {
+      "typname": "payment_method_provider",
+      "enumlabel": "tripay"
+    },
+    {
+      "typname": "payment_method_provider",
+      "enumlabel": "flipbusiness"
+    },
+    {
+      "typname": "payment_method_provider",
+      "enumlabel": "doku"
+    },
+    {
+      "typname": "payment_method_provider",
+      "enumlabel": "xendit"
+    },
+    {
+      "typname": "payment_method_provider",
+      "enumlabel": "midtrans"
+    },
+    {
+      "typname": "payment_method_provider",
+      "enumlabel": "ipaymu"
+    },
+    {
+      "typname": "payment_method_provider",
+      "enumlabel": "duitku"
+    },
+    {
+      "typname": "payment_method_provider",
+      "enumlabel": "balance"
+    },
+    {
+      "typname": "payment_method_provider",
+      "enumlabel": "manual"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "bank_transfer"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "virtual_account"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "retail"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "qr_code"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "e_wallet"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "credit_card"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "voucher"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "balance"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "link_payment"
+    },
+    {
+      "typname": "payment_method_type",
+      "enumlabel": "manual"
+    },
+    {
+      "typname": "payment_status",
+      "enumlabel": "pending"
+    },
+    {
+      "typname": "payment_status",
+      "enumlabel": "success"
+    },
+    {
+      "typname": "payment_status",
+      "enumlabel": "failed"
+    },
+    {
+      "typname": "payment_status",
+      "enumlabel": "expired"
+    },
+    {
+      "typname": "payment_status",
+      "enumlabel": "cancelled"
+    },
+    {
+      "typname": "product_billing_type",
+      "enumlabel": "prepaid"
+    },
+    {
+      "typname": "product_billing_type",
+      "enumlabel": "postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "game"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "voucher"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "aktivasi_perdana"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "aktivasi_voucher"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "e_money"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "e_wallet"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "e_wallet_bebas_nominal"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "pulsa"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "kuota"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "masa_aktif"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "telepon_dan_sms"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "pln_prepaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "pln_postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "pln_non_taglist"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "pdam"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "pulsa_postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "kuota_recomendation"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "internet_postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "bpjs_keuangan_postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "bpjs_ketenagakerjaan_postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "multifinanc_postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "pbb_postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "gas_postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "insurance_postpaid"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "entertainment"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "finance"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "ecommerce"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "topup"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "billing"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "send_money"
+    },
+    {
+      "typname": "product_category_type",
+      "enumlabel": "other"
+    },
+    {
+      "typname": "product_fullfillment_type",
+      "enumlabel": "manual_direct"
+    },
+    {
+      "typname": "product_fullfillment_type",
+      "enumlabel": "manual_direct_with_voucher"
+    },
+    {
+      "typname": "product_fullfillment_type",
+      "enumlabel": "automatic_direct"
+    },
+    {
+      "typname": "product_fullfillment_type",
+      "enumlabel": "automatic_direct_with_voucher"
+    },
+    {
+      "typname": "product_grouping_menu_type",
+      "enumlabel": "home_menu"
+    },
+    {
+      "typname": "product_grouping_menu_type",
+      "enumlabel": "fast_menu"
+    },
+    {
+      "typname": "product_grouping_menu_type",
+      "enumlabel": "category_menu"
+    },
+    {
+      "typname": "product_grouping_menu_type",
+      "enumlabel": "other_menu"
+    },
+    {
+      "typname": "product_grouping_type",
+      "enumlabel": "redirect"
+    },
+    {
+      "typname": "product_grouping_type",
+      "enumlabel": "modal"
+    },
+    {
+      "typname": "product_grouping_type",
+      "enumlabel": "category"
+    },
+    {
+      "typname": "product_provider",
+      "enumlabel": "digiflazz"
+    },
+    {
+      "typname": "product_provider",
+      "enumlabel": "moogold"
+    },
+    {
+      "typname": "product_provider",
+      "enumlabel": "atlantich2h"
+    },
+    {
+      "typname": "product_provider",
+      "enumlabel": "vipreseller"
+    },
+    {
+      "typname": "product_provider",
+      "enumlabel": "vocagame"
+    },
+    {
+      "typname": "refund_status",
+      "enumlabel": "none"
+    },
+    {
+      "typname": "refund_status",
+      "enumlabel": "processing"
+    },
+    {
+      "typname": "refund_status",
+      "enumlabel": "completed"
+    },
+    {
+      "typname": "refund_status",
+      "enumlabel": "failed"
+    },
+    {
+      "typname": "user_registered_type",
+      "enumlabel": "google"
+    },
+    {
+      "typname": "user_registered_type",
+      "enumlabel": "facebook"
+    },
+    {
+      "typname": "user_registered_type",
+      "enumlabel": "github"
+    },
+    {
+      "typname": "user_registered_type",
+      "enumlabel": "local"
+    },
+    {
+      "typname": "user_role",
+      "enumlabel": "admin"
+    },
+    {
+      "typname": "user_role",
+      "enumlabel": "user"
+    },
+    {
+      "typname": "user_role",
+      "enumlabel": "guest"
+    }
+  ]
+}

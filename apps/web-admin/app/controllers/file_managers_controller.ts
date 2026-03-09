@@ -3,10 +3,11 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs/promises'
 import type { HttpContext } from '@adonisjs/core/http'
-import drive from '@adonisjs/drive/services/main'
 import { count, db, desc, eq } from '@repo/db'
 import { tb } from '@repo/db/types'
 import vine from '@vinejs/vine'
+import { Client, Storage } from 'node-appwrite'
+import { InputFile } from 'node-appwrite/file'
 import sharp from 'sharp'
 import env from '#start/env'
 import {
@@ -17,55 +18,63 @@ import {
   uploadFileValidator,
 } from '#validators/file_manager'
 
+const client = new Client()
+  .setEndpoint(env.get('APPWRITE_ENDPOINT')!)
+  .setProject(env.get('APPWRITE_PROJECT_ID')!)
+  .setKey(env.get('APPWRITE_API_KEY')!)
+const storage = new Storage(client)
+
 export default class FileManagersController {
   public async upload(ctx: HttpContext) {
     try {
       const data = await ctx.request.validateUsing(vine.compile(uploadFileValidator))
 
-      const disk = drive.use('s3')
-
       if (data.file.type === 'image') {
         const fileBuffer = await fs.readFile(data.file.tmpPath!)
 
         const fileHash = crypto.createHash('sha256').update(fileBuffer).digest('hex')
+        const fileName = `${fileHash}.webp`
+        const bucketId = env.get('APPWRITE_STORAGE_BUCKET_ID')!
 
-        const exist = await disk.exists(`storage/images/${fileHash}.webp`)
-
-        if (exist) {
+        try {
+          await storage.getFile(bucketId, fileHash)
           return ctx.response.status(400).json({
             error: 'File already exists',
           })
+        } catch (_e) {
+          // File does not exist, safe to ignore
         }
 
         const convertedImage = await sharp(data.file.tmpPath).toFormat('webp').toBuffer()
 
-        await disk.put(`storage/images/${fileHash}.webp`, convertedImage, {
-          visibility: 'public',
-        })
+        // Write the optimized buffer back to a temporary file for Appwrite SDK
+        const tempPath = `${data.file.tmpPath}_optimized.webp`
+        await fs.writeFile(tempPath, convertedImage)
 
-        const fileSize = await disk.getBytes(`storage/images/${fileHash}.webp`)
+        await storage.createFile(bucketId, fileHash, InputFile.fromPath(tempPath, fileName))
+
+        // Clean up temp optimized file
+        await fs.unlink(tempPath).catch(() => {})
+
+        const fileUrl = `${env.get('APPWRITE_ENDPOINT')}/storage/buckets/${bucketId}/files/${fileHash}/view?project=${env.get('APPWRITE_PROJECT_ID')}`
+
         // save to db
         const save = await db
           .insert(tb.fileManager)
           .values({
-            name: `${fileHash}.webp`,
-            url: `/storage/images/${fileHash}.webp`,
-            size: fileSize.byteLength,
+            name: fileName,
+            url: fileUrl,
+            size: convertedImage.byteLength,
             mime_type: 'image/webp',
           })
           .returning()
-
-        // console.log('File saved to database:', save)
 
         return ctx.response.json({
           message: 'File uploaded successfully',
           file: {
             id: save[0].id,
-            name: `${fileHash}.webp`,
-            url:
-              env.get('S3_ENDPOINT') +
-              env.get('S3_BUCKET_NAME') +
-              `/storage/images/${fileHash}.webp`,
+            name: fileName,
+            url: fileUrl,
           },
         })
       } else {
@@ -73,8 +82,8 @@ export default class FileManagersController {
           error: 'Unsupported file type. Only images are allowed.',
         })
       }
-    } catch (_) {
-      // console.error('File upload error:', error)
+    } catch (error) {
+      console.error('File upload error:', error)
       return ctx.response.status(500).json({
         error: 'An error occurred while uploading the file. Please try again later.',
       })
@@ -83,13 +92,23 @@ export default class FileManagersController {
 
   public async uploadMany(ctx: HttpContext) {
     try {
-      const data = await ctx.request.validateUsing(vine.compile(uploadFilesValidator))
+      // Normalize: if a single file is POSTed, wrap it as an array so we can reuse logic
+      let files: any[] = []
 
-      const disk = drive.use('s3')
+      try {
+        const data = await ctx.request.validateUsing(vine.compile(uploadFilesValidator))
+        files = data.files
+      } catch {
+        // Fallback: try single file validator and wrap in array
+        const singleData = await ctx.request.validateUsing(vine.compile(uploadFileValidator))
+        files = [singleData.file]
+      }
+
       const uploaded: { id: string; name: string; url: string }[] = []
       const errors: { name: string; error: string }[] = []
+      const bucketId = env.get('APPWRITE_STORAGE_BUCKET_ID')!
 
-      for (const file of data.files) {
+      for (const file of files) {
         if (file.type !== 'image' || !file.tmpPath) {
           errors.push({ name: file.clientName, error: 'Unsupported file type' })
           continue
@@ -97,35 +116,41 @@ export default class FileManagersController {
 
         const fileBuffer = await fs.readFile(file.tmpPath)
         const fileHash = crypto.createHash('sha256').update(fileBuffer).digest('hex')
-        const filePath = `storage/images/${fileHash}.webp`
-        const exist = await disk.exists(filePath)
+        const fileName = `${fileHash}.webp`
 
-        if (exist) {
+        try {
+          await storage.getFile(bucketId, fileHash)
           errors.push({ name: file.clientName, error: 'File already exists' })
           continue
+        } catch (_e) {
+          // File does not exist, proceed
         }
 
         const convertedImage = await sharp(file.tmpPath).toFormat('webp').toBuffer()
 
-        await disk.put(filePath, convertedImage, {
-          visibility: 'public',
-        })
+        const tempPath = `${file.tmpPath}_optimized.webp`
+        await fs.writeFile(tempPath, convertedImage)
 
-        const fileSize = await disk.getBytes(filePath)
+        await storage.createFile(bucketId, fileHash, InputFile.fromPath(tempPath, fileName))
+
+        await fs.unlink(tempPath).catch(() => {})
+
+        const fileUrl = `${env.get('APPWRITE_ENDPOINT')}/storage/buckets/${bucketId}/files/${fileHash}/view?project=${env.get('APPWRITE_PROJECT_ID')}`
+
         const save = await db
           .insert(tb.fileManager)
           .values({
-            name: `${fileHash}.webp`,
-            url: `/storage/images/${fileHash}.webp`,
-            size: fileSize.byteLength,
+            name: fileName,
+            url: fileUrl,
+            size: convertedImage.byteLength,
             mime_type: 'image/webp',
           })
           .returning()
 
         uploaded.push({
           id: save[0].id,
-          name: `${fileHash}.webp`,
-          url: `${env.get('S3_ENDPOINT') + env.get('S3_BUCKET_NAME')}/storage/images/${fileHash}.webp`,
+          name: fileName,
+          url: fileUrl,
         })
       }
 
@@ -134,8 +159,8 @@ export default class FileManagersController {
         files: uploaded,
         errors,
       })
-    } catch (_) {
-      // console.error('File upload error:', error)
+    } catch (error) {
+      console.error('File upload error:', error)
       return ctx.response.status(500).json({
         error: 'An error occurred while uploading the files. Please try again later.',
       })
@@ -148,8 +173,6 @@ export default class FileManagersController {
         data: ctx.request.params(),
       })
 
-      const disk = drive.use('s3')
-
       const file = await db.query.fileManager.findFirst({
         where: eq(tb.fileManager.id, data.id),
       })
@@ -160,23 +183,26 @@ export default class FileManagersController {
         })
       }
 
-      const check = await disk.exists(file.url)
+      const fileHash = file.name.replace('.webp', '')
+      const bucketId = env.get('APPWRITE_STORAGE_BUCKET_ID')!
 
-      if (!check) {
+      try {
+        await storage.deleteFile(bucketId, fileHash)
+      } catch (_e) {
+        // If file not found in storage, still delete it from DB
         await db.delete(tb.fileManager).where(eq(tb.fileManager.id, data.id))
         return ctx.response.status(404).json({
-          error: 'File not found on disk',
+          error: 'File not found on storage, removed from database',
         })
       }
 
-      await disk.delete(file.url)
       await db.delete(tb.fileManager).where(eq(tb.fileManager.id, data.id))
 
       return ctx.response.json({
         message: 'File deleted successfully',
       })
-    } catch (_) {
-      // console.error('File deletion error:', error)
+    } catch (error) {
+      console.error('File deletion error:', error)
       return ctx.response.status(500).json({
         error: 'An error occurred while deleting the file. Please try again later.',
       })
@@ -186,7 +212,8 @@ export default class FileManagersController {
   public async destroyBulk(ctx: HttpContext) {
     try {
       const data = await ctx.request.validateUsing(vine.compile(deleteFilesValidator))
-      const disk = drive.use('s3')
+      const bucketId = env.get('APPWRITE_STORAGE_BUCKET_ID')!
+
       const deleted: string[] = []
       const errors: { id: string; error: string }[] = []
 
@@ -200,15 +227,14 @@ export default class FileManagersController {
           continue
         }
 
-        const check = await disk.exists(file.url)
+        const fileHash = file.name.replace('.webp', '')
 
-        if (!check) {
-          await db.delete(tb.fileManager).where(eq(tb.fileManager.id, id))
-          deleted.push(id)
-          continue
+        try {
+          await storage.deleteFile(bucketId, fileHash)
+        } catch (_e) {
+          // Missing in storage, still remove from DB
         }
 
-        await disk.delete(file.url)
         await db.delete(tb.fileManager).where(eq(tb.fileManager.id, id))
         deleted.push(id)
       }
@@ -218,8 +244,8 @@ export default class FileManagersController {
         deleted,
         errors,
       })
-    } catch (_) {
-      // console.error('File deletion error:', error)
+    } catch (error) {
+      console.error('File deletion error:', error)
       return ctx.response.status(500).json({
         error: 'An error occurred while deleting the files. Please try again later.',
       })
@@ -253,8 +279,8 @@ export default class FileManagersController {
           totalPages: Math.ceil(Number(fCount.count) / limit),
         },
       })
-    } catch (_) {
-      // console.error('File list error:', error)
+    } catch (error) {
+      console.error('File list error:', error)
       return ctx.response.status(500).json({
         error: 'An error occurred while fetching the file list. Please try again later.',
       })
@@ -280,7 +306,7 @@ export default class FileManagersController {
       return ctx.response.json({
         data: file,
       })
-    } catch (_) {
+    } catch (_error) {
       return ctx.response.status(500).json({
         error: 'An error occurred while fetching the file. Please try again later.',
       })

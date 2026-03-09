@@ -1,13 +1,7 @@
 import { relations } from 'drizzle-orm'
 import { index, integer, jsonb, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
 import { orders } from './orders'
-import {
-  InquiryStatus,
-  inquiryStatusEnum,
-  type OfferAppliedOnInquiry,
-  ProductProvider,
-  productProviderEnum,
-} from './pg-enums'
+import { InquiryStatus, inquiryStatusEnum, ProductProvider, productProviderEnum } from './pg-enums'
 import { paymentSnapshots, productSnapshots } from './snapshots'
 import { users } from './users'
 
@@ -45,7 +39,7 @@ export const inquiries = pgTable(
     customer_phone: varchar('customer_phone', { length: 50 }),
     customer_email: varchar('customer_email', { length: 150 }),
 
-    offer_applied: jsonb('offer_applied').$type<OfferAppliedOnInquiry[]>().default([]),
+    offer_applied: jsonb('offer_applied').default([]),
 
     status: inquiryStatusEnum('status').default(InquiryStatus.AWAIT_CONFIRMATION),
     expired_at: timestamp('expired_at', { withTimezone: true }), // batas validasi inquiry

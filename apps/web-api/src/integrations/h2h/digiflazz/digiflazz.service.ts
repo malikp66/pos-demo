@@ -1,16 +1,20 @@
 import crypto from 'node:crypto'
 import { BadRequestException, GatewayTimeoutException, Injectable } from '@nestjs/common'
 import type { ConfigService } from '@nestjs/config'
-import { OrderStatus } from '@repo/db/types'
+import { eq } from '@repo/db'
+import { OrderStatus, ProductProvider, tb } from '@repo/db/types'
 import axios, { type AxiosInstance } from 'axios'
+import type { DatabaseService } from 'src/database/database.service'
 import type {
   DigiflazzApiTopupResponse,
   DigiflazzBayarTagihanData,
   DigiflazzBayarTagihanResponse,
   DigiflazzCekTagihanData,
   DigiflazzCekTagihanResponse,
+  DigiflazzDepositResponse,
   DigiflazzPostpaidCallbackData,
   DigiflazzPrepaidCallbackData,
+  DigiflazzPriceListResponse,
   DigiflazzTopupData,
   DigiflazzTopupResponse,
 } from './digiflazz.type'
@@ -23,7 +27,10 @@ export class DigiflazzService {
   private testing: boolean = false
   private apiClient: AxiosInstance
 
-  constructor(private readonly configService: ConfigService) {
+  constructor(
+    private readonly configService: ConfigService,
+    private readonly databaseService: DatabaseService,
+  ) {
     this.apikey = this.configService.get<string>('DIGIFLAZZ_API_KEY')
     this.username = this.configService.get<string>('DIGIFLAZZ_USERNAME')
     this.callbackSecret = this.configService.get<string>('DIGIFLAZZ_CALLBACK_SECRET')
@@ -404,5 +411,87 @@ export class DigiflazzService {
       isValid: `sha1=${sign}` === signFromPost,
       sign: sign,
     }
+  }
+
+  async getPriceList(cmd: 'prepaid' | 'pasca'): Promise<DigiflazzPriceListResponse> {
+    try {
+      const sign = this.generateSignature('depo')
+
+      const response = await this.apiClient.post<DigiflazzPriceListResponse>('/price-list', {
+        cmd,
+        username: this.username,
+        sign,
+      })
+
+      return response.data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        throw new BadRequestException(
+          `DF PriceList: ${error.response?.data?.message || error.message}`,
+        )
+      }
+      throw new BadRequestException(`DF PriceList: ${(error as Error).message}`)
+    }
+  }
+
+  async createDeposit(
+    amount: number,
+    bank: string,
+    owner_name: string,
+  ): Promise<DigiflazzDepositResponse> {
+    try {
+      const sign = this.generateSignature('deposit')
+
+      const response = await this.apiClient.post<DigiflazzDepositResponse>('/deposit', {
+        username: this.username,
+        amount,
+        bank,
+        owner_name,
+        sign,
+      })
+
+      return response.data
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        throw new BadRequestException(
+          `DF Deposit: ${error.response?.data?.data?.message || error.message}`,
+        )
+      }
+      throw new BadRequestException(`DF Deposit: ${(error as Error).message}`)
+    }
+  }
+
+  async syncAllProducts(
+    prepaidResp: DigiflazzPriceListResponse,
+    pascaResp: DigiflazzPriceListResponse,
+  ) {
+    const products = await this.databaseService.db
+      .select({
+        id: tb.products.id,
+        provider_code: tb.products.provider_code,
+      })
+      .from(tb.products)
+      .where(eq(tb.products.provider_name, ProductProvider.DIGIFLAZZ))
+
+    const digiMap = new Map<string, number>()
+    for (const item of prepaidResp.data) {
+      digiMap.set(item.buyer_sku_code, item.price)
+    }
+    for (const item of pascaResp.data) {
+      digiMap.set(item.buyer_sku_code, item.admin || item.price)
+    }
+
+    let updatedCount = 0
+    for (const prod of products) {
+      if (digiMap.has(prod.provider_code)) {
+        await this.databaseService.db
+          .update(tb.products)
+          .set({ provider_price: digiMap.get(prod.provider_code) })
+          .where(eq(tb.products.id, prod.id))
+        updatedCount++
+      }
+    }
+
+    return updatedCount
   }
 }

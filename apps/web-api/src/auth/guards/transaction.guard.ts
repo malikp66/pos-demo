@@ -27,7 +27,7 @@ export class TransactionGuard implements CanActivate {
 
     // Guest access is allowed only when no authorization header is provided
     if (!accessToken) {
-      request.user = GUEST_USER
+      request.user = GUEST_USER as any
       return true
     }
 

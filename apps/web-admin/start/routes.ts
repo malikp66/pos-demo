@@ -18,25 +18,18 @@ const InputFieldController = () => import('#controllers/input_fields_controller'
 const ProductSubCategoryController = () => import('#controllers/product_sub_categories_controller')
 const ProductController = () => import('#controllers/products_controller')
 const ProvidersController = () => import('#controllers/providers_controller')
-const PaymentController = () => import('#controllers/payments_controller')
-const OfferController = () => import('#controllers/offer_controller')
 const DepositController = () => import('#controllers/deposits_controller')
 const OrderController = () => import('#controllers/orders_controller')
 const BalanceMutationController = () => import('#controllers/balance_mutations_controller')
-const ConfigHomesController = () => import('#controllers/configs/config_homes_controller')
-const ConfigFastMenuController = () => import('#controllers/configs/config_home_fast_menu')
-const BannerController = () => import('#controllers/configs/banners_controller')
 const ConfigSettingsController = () => import('#controllers/configs/settings_controller')
 const PagesController = () => import('#controllers/configs/pages_controller')
-const ArticleCategoriesController = () => import('#controllers/blog/article_categories_controller')
-const ArticlesController = () => import('#controllers/blog/articles_controller')
 
 import router from '@adonisjs/core/services/router'
 import { UserRole } from '@repo/db/types'
 import { middleware } from './kernel.js'
 
 router.get('/', async ({ response }) => {
-  return response.send('Hmm, sepertinya ada yang salah.')
+  return response.redirect().toPath('/admin')
 })
 
 router
@@ -142,6 +135,56 @@ router
     router
       .get('/voucher/:id/edit', [ProductCategoryController, 'editVoucher'])
       .as('productCategories.editVoucher')
+
+    // send-money
+    router
+      .get('/send-money', [ProductCategoryController, 'indexSendMoney'])
+      .as('productCategories.indexSendMoney')
+    router
+      .get('/send-money/create', [ProductCategoryController, 'createSendMoney'])
+      .as('productCategories.createSendMoney')
+    router
+      .get('/send-money/:id/edit', [ProductCategoryController, 'editSendMoney'])
+      .as('productCategories.editSendMoney')
+
+    // e-wallet-bebas-nominal
+    router
+      .get('/e-wallet-bebas-nominal', [ProductCategoryController, 'indexEWalletBebasNominal'])
+      .as('productCategories.indexEWalletBebasNominal')
+    router
+      .get('/e-wallet-bebas-nominal/create', [
+        ProductCategoryController,
+        'createEWalletBebasNominal',
+      ])
+      .as('productCategories.createEWalletBebasNominal')
+    router
+      .get('/e-wallet-bebas-nominal/:id/edit', [
+        ProductCategoryController,
+        'editEWalletBebasNominal',
+      ])
+      .as('productCategories.editEWalletBebasNominal')
+
+    // e-money
+    router
+      .get('/e-money', [ProductCategoryController, 'indexEMoney'])
+      .as('productCategories.indexEMoney')
+    router
+      .get('/e-money/create', [ProductCategoryController, 'createEMoney'])
+      .as('productCategories.createEMoney')
+    router
+      .get('/e-money/:id/edit', [ProductCategoryController, 'editEMoney'])
+      .as('productCategories.editEMoney')
+
+    // kereta-api
+    router
+      .get('/kereta-api', [ProductCategoryController, 'indexKeretaApi'])
+      .as('productCategories.indexKeretaApi')
+    router
+      .get('/kereta-api/create', [ProductCategoryController, 'createKeretaApi'])
+      .as('productCategories.createKeretaApi')
+    router
+      .get('/kereta-api/:id/edit', [ProductCategoryController, 'editKeretaApi'])
+      .as('productCategories.editKeretaApi')
 
     // other-prepaid
     router
@@ -321,96 +364,10 @@ router
 router
   .group(() => {
     router.get('/digiflazz/products', [ProvidersController, 'digiflazzProducts'])
+    router.get('/digiflazz/balance', [ProvidersController, 'digiflazzBalance'])
+    router.post('/digiflazz/deposit', [ProvidersController, 'createDigiflazzDeposit'])
   })
   .prefix('/admin/providers')
-  .middleware(middleware.role(UserRole.ADMIN))
-
-router
-  .group(() => {
-    router.get('/', [PaymentController, 'indexCategory']).as('payments.categories.index')
-    router.post('/', [PaymentController, 'postCreateCategory']).as('payments.categories.postCreate')
-    router
-      .patch('/:id', [PaymentController, 'postUpdateCategory'])
-      .as('payments.categories.postEdit')
-    router
-      .delete('/:id', [PaymentController, 'postDeleteCategory'])
-      .as('payments.categories.delete')
-  })
-  .prefix('/admin/payments/categories')
-  .middleware(middleware.role(UserRole.ADMIN))
-
-router
-  .group(() => {
-    router.get('/', [PaymentController, 'indexPaymentMethod']).as('payments.methods.index')
-    router
-      .post('/', [PaymentController, 'postCreatePaymentMethod'])
-      .as('payments.methods.postCreate')
-
-    router
-      .get('/get-json', [PaymentController, 'getPaymentMethodJson'])
-      .as('payments.methods.getJson')
-
-    router
-      .get('/:id', [PaymentController, 'detailPaymentMethod'])
-      .as('payments.methods.detailPaymentMethod')
-    router
-      .patch('/:id', [PaymentController, 'postUpdatePaymentMethod'])
-      .as('payments.methods.postEdit')
-    router
-      .delete('/:id', [PaymentController, 'postDeletePaymentMethod'])
-      .as('payments.methods.delete')
-  })
-  .prefix('/admin/payments/methods')
-  .middleware(middleware.role(UserRole.ADMIN))
-
-router
-  .group(() => {
-    router.get('/voucher', [OfferController, 'indexVoucher']).as('offers.indexVoucher')
-    router.get('/voucher/create', [OfferController, 'createVoucher']).as('offers.createVoucher')
-    router.get('/voucher/:id/edit', [OfferController, 'editVoucher']).as('offers.editVoucher')
-
-    router.get('/discount', [OfferController, 'indexDiscount']).as('offers.indexDiscount')
-    router.get('/discount/create', [OfferController, 'createDiscount']).as('offers.createDiscount')
-    router.get('/discount/:id/edit', [OfferController, 'editDiscount']).as('offers.editDiscount')
-
-    router.get('/flash-sale', [OfferController, 'indexFlashSale']).as('offers.indexFlashSale')
-    router
-      .get('/flash-sale/create', [OfferController, 'createFlashSale'])
-      .as('offers.createFlashSale')
-    router
-      .get('/flash-sale/:id/edit', [OfferController, 'editFlashSale'])
-      .as('offers.editFlashSale')
-
-    router.get('/history', [OfferController, 'getUsedOffers']).as('offers.used')
-    router.post('/create', [OfferController, 'postCreate']).as('offers.postCreate')
-    router.patch('/:id/edit', [OfferController, 'postUpdate']).as('offers.postUpdate')
-    router.delete('/:id', [OfferController, 'postDelete']).as('offers.delete')
-
-    router.post('/:id/connect/user', [OfferController, 'connectUser']).as('offers.connectUser')
-    router
-      .post('/:id/disconnect/user', [OfferController, 'disconnectUser'])
-      .as('offers.disconnectUser')
-    router
-      .post('/:id/connect/product', [OfferController, 'connectProduct'])
-      .as('offers.connectProduct')
-    router
-      .post('/:id/disconnect/product', [OfferController, 'disconnectProduct'])
-      .as('offers.disconnectProduct')
-    router
-      .post('/:id/connect/payment-method', [OfferController, 'connectPaymentMethod'])
-      .as('offers.connectPaymentMethod')
-    router
-      .post('/:id/disconnect/payment-method', [OfferController, 'disconnectPaymentMethod'])
-      .as('offers.disconnectPaymentMethod')
-
-    router.get('/:id/users', [OfferController, 'getOfferUsers']).as('offers.getOfferUsers')
-    router.get('/:id/products', [OfferController, 'getOfferProducts']).as('offers.getOfferProducts')
-
-    router
-      .get('/:id/payment-methods', [OfferController, 'getOfferPaymentMethods'])
-      .as('offers.getOfferPaymentMethods')
-  })
-  .prefix('/admin/offers')
   .middleware(middleware.role(UserRole.ADMIN))
 
 router
@@ -450,82 +407,6 @@ router
 
 router
   .group(() => {
-    router
-      .group(() => {
-        router
-          .group(() => {
-            router.get('/', [ConfigFastMenuController, 'index']).as('configFastMenu.index')
-            router
-              .post('/', [ConfigFastMenuController, 'createProductSection'])
-              .as('configFastMenu.postCreate')
-
-            router
-              .post('/:id/connect-product', [ConfigFastMenuController, 'connectProductToSection'])
-              .as('configFastMenu.connectProductToSection')
-
-            router
-              .post('/:id/bulk-connect-product', [
-                ConfigFastMenuController,
-                'bulkConnectProductToSection',
-              ])
-              .as('configFastMenu.bulkConnectProductToSection')
-
-            router.post('/:id/disconnect-product', [
-              ConfigFastMenuController,
-              'disconnectProductFromSection',
-            ])
-
-            router.get('/:id', [ConfigFastMenuController, 'detail']).as('configFastMenu.detail')
-            router
-              .patch('/:id', [ConfigFastMenuController, 'updateProductSection'])
-              .as('configFastMenu.postEdit')
-            router
-              .delete('/:id', [ConfigFastMenuController, 'deleteProductSection'])
-              .as('configFastMenu.postDelete')
-          })
-          .prefix('/fast-menu')
-
-        router.get('/product-sections', [ConfigHomesController, 'index']).as('configHomes.index')
-        router
-          .post('/product-sections', [ConfigHomesController, 'createProductSection'])
-          .as('configHomes.postCreate')
-
-        router
-          .post('/product-sections/:id/connect-product', [
-            ConfigHomesController,
-            'connectProductToSection',
-          ])
-          .as('configHomes.connectProductToSection')
-
-        router
-          .post('/product-sections/:id/bulk-connect-product', [
-            ConfigHomesController,
-            'bulkConnectProductToSection',
-          ])
-          .as('configHomes.bulkConnectProductToSection')
-
-        router.post('/product-sections/:id/disconnect-product', [
-          ConfigHomesController,
-          'disconnectProductFromSection',
-        ])
-
-        router
-          .get('/product-sections/:id', [ConfigHomesController, 'detail'])
-          .as('configHomes.detail')
-        router
-          .patch('/product-sections/:id', [ConfigHomesController, 'updateProductSection'])
-          .as('configHomes.postEdit')
-        router
-          .delete('/product-sections/:id', [ConfigHomesController, 'deleteProductSection'])
-          .as('configHomes.postDelete')
-
-        // banners
-        router.get('/banner', [BannerController, 'index']).as('banners.index')
-        router.post('/banner', [BannerController, 'postCreate']).as('banners.postCreate')
-        router.delete('/banner/:id', [BannerController, 'postDelete']).as('banners.delete')
-      })
-      .prefix('/home')
-
     router.get('/settings/general', [ConfigSettingsController, 'index'])
     router.patch('/settings/general', [ConfigSettingsController, 'update'])
 
@@ -541,40 +422,4 @@ router
       .prefix('/pages')
   })
   .prefix('/admin/config')
-  .middleware(middleware.role(UserRole.ADMIN))
-
-router
-  .group(() => {
-    router
-      .group(() => {
-        router.get('/', [ArticleCategoriesController, 'index']).as('articleCategories.index')
-        router.post('/', [ArticleCategoriesController, 'store']).as('articleCategories.store')
-        router
-          .get('/get-json', [ArticleCategoriesController, 'getJson'])
-          .as('articleCategories.getJson')
-        router.patch('/:id', [ArticleCategoriesController, 'update']).as('articleCategories.update')
-        router
-          .delete('/:id', [ArticleCategoriesController, 'destroy'])
-          .as('articleCategories.destroy')
-      })
-      .prefix('/categories')
-
-    router
-      .group(() => {
-        router.get('/', [ArticlesController, 'index']).as('articles.index')
-        router.get('/create', [ArticlesController, 'create']).as('articles.create')
-        router.post('/', [ArticlesController, 'store']).as('articles.store')
-        router.get('/:id/edit', [ArticlesController, 'edit']).as('articles.edit')
-        router.patch('/:id', [ArticlesController, 'update']).as('articles.update')
-        router.delete('/:id', [ArticlesController, 'destroy']).as('articles.destroy')
-        router
-          .post('/:id/toggle-publish', [ArticlesController, 'togglePublish'])
-          .as('articles.togglePublish')
-        router
-          .post('/:id/toggle-featured', [ArticlesController, 'toggleFeatured'])
-          .as('articles.toggleFeatured')
-      })
-      .prefix('/articles')
-  })
-  .prefix('/admin/blog')
   .middleware(middleware.role(UserRole.ADMIN))

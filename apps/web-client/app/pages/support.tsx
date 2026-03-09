@@ -1,41 +1,61 @@
-import { Button } from '@repo/ui/components/ui/button'
-import { Input } from '@repo/ui/components/ui/input'
-import { Label } from '@repo/ui/components/ui/label'
+import { cn } from '@repo/ui/lib/utils'
 import {
-  AlertTriangle,
-  CheckCircle2,
-  Facebook,
-  Instagram,
-  LifeBuoy,
-  MessageCircle,
-  RefreshCcw,
-  RotateCcw,
-  Search,
-  Send,
-  ShieldCheck,
+  AlertTriangleIcon,
+  ArrowLeftIcon,
+  CheckCircle2Icon,
+  ChevronDownIcon,
+  FacebookIcon,
+  HeadsetIcon,
+  InstagramIcon,
+  MailIcon,
+  MessageCircleIcon,
+  RefreshCcwIcon,
+  RotateCcwIcon,
+  SearchIcon,
+  SendIcon,
+  ShieldCheckIcon,
 } from 'lucide-react'
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+
+const WHATSAPP_URL = 'https://wa.me/6282122504669'
+const TELEGRAM_URL = 'https://t.me/gands'
+const INSTAGRAM_URL = 'https://instagram.com/gands'
+const FACEBOOK_URL = 'https://facebook.com/gands'
+const SUPPORT_EMAIL = 'support@gands.id'
+
+const FAQ_ITEMS = [
+  {
+    q: 'Transaksi pelanggan pending / belum berhasil',
+    a: 'Cek Status Pesanan menggunakan Order ID. Jika status masih pending lebih dari 5 menit setelah pembayaran, hubungi admin pusat atau CS kami segera.',
+  },
+  {
+    q: 'Topup/pulsa lambat atau tidak masuk ke pelanggan',
+    a: 'Pastikan nomor/ID game pelanggan sudah benar sebelum transaksi. Jika sudah benar dan tetap gagal, gunakan fitur Cek Status dengan Order ID lalu eskalasi ke admin pusat.',
+  },
+  {
+    q: 'Saldo cabang tidak cukup untuk transaksi',
+    a: 'Saldo cabang dikelola oleh admin pusat. Hubungi admin pusat untuk pengisian ulang saldo (deposit). Kasir cabang tidak dapat melakukan top up saldo secara mandiri.',
+  },
+  {
+    q: 'Akun kasir tidak bisa login',
+    a: 'Akun kasir dibuat dan dikelola oleh admin pusat. Jika lupa kata sandi atau akun terblokir, hubungi admin pusat atau gunakan tombol "Lupa Kata Sandi" di halaman login.',
+  },
+]
 
 export default function Support() {
-  // TODO: Ganti dengan kontak resmi
-  const SUPPORT_EMAIL = 'hunagus433@gmail.com'
-  const WHATSAPP_URL = 'https://wa.me/6282122504669'
-  const TELEGRAM_URL = 'https://t.me/gands'
-  const INSTAGRAM_URL = 'https://instagram.com/gands'
-  const FACEBOOK_URL = 'https://facebook.com/gands'
-
+  const navigate = useNavigate()
   const [orderId, setOrderId] = useState('')
   const [contact, setContact] = useState('')
   const [loading, setLoading] = useState<string | null>(null)
-  const [statusNote, setStatusNote] = useState<string>('')
+  const [statusNote, setStatusNote] = useState('')
+  const [openFaq, setOpenFaq] = useState<number | null>(null)
 
   const handleCheckStatus = (e: React.FormEvent) => {
     e.preventDefault()
     if (!orderId || !contact) return toast.error('Isi Order ID dan Email/No. HP.')
     setLoading('check')
-    // TODO: Integrasikan ke endpoint cek status pesanan
     setTimeout(() => {
       setLoading(null)
       setStatusNote(
@@ -45,20 +65,18 @@ export default function Support() {
     }, 700)
   }
 
-  const handleResendInstruction = () => {
+  const handleResend = () => {
     if (!orderId || !contact) return toast.error('Isi Order ID dan Email/No. HP.')
     setLoading('resend')
-    // TODO: Integrasikan kirim ulang instruksi pembayaran
     setTimeout(() => {
       setLoading(null)
-      toast.success('Instruksi pembayaran telah dikirim ulang.')
+      toast.success('Instruksi pembayaran dikirim ulang.')
     }, 600)
   }
 
-  const handleRequestRefund = () => {
+  const handleRefund = () => {
     if (!orderId || !contact) return toast.error('Isi Order ID dan Email/No. HP.')
     setLoading('refund')
-    // TODO: Integrasikan pengajuan refund
     setTimeout(() => {
       setLoading(null)
       toast.success('Pengajuan refund dikirim. Tim kami akan meninjau.')
@@ -66,183 +84,142 @@ export default function Support() {
   }
 
   return (
-    <div className="md:max-w-7xl mx-auto">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-secondary/10 to-transparent p-6 md:p-10 border border-border">
-        <div className="relative z-10">
-          <p className="inline-flex items-center gap-2 text-xs md:text-sm text-primary font-medium bg-primary/10 px-3 py-1 rounded-full">
-            <LifeBuoy className="size-4" />
-            Pusat Dukungan Gands
-          </p>
-          <h1 className="mt-4 text-2xl md:text-4xl font-bold tracking-tight text-foreground">
-            Butuh bantuan dengan pesanan Anda?
-          </h1>
-          <p className="mt-3 md:mt-4 text-sm md:text-base text-muted-foreground max-w-3xl">
-            Lacak status pesanan, kirim ulang instruksi pembayaran, atau ajukan refund. Anda juga
-            bisa melihat panduan cepat dan status layanan.
-          </p>
+    <div className="space-y-5 pb-6">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <button
+          onClick={() => navigate(-1)}
+          className="p-2 rounded-full bg-muted/70 hover:bg-muted transition-colors active:scale-95"
+        >
+          <ArrowLeftIcon className="w-5 h-5" />
+        </button>
+        <div>
+          <h1 className="text-lg font-bold text-foreground leading-tight">Pusat Dukungan</h1>
+          <p className="text-xs text-muted-foreground">Bantuan operasional kasir Gands POS</p>
         </div>
-        <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl" />
-      </section>
+      </div>
 
-      {/* Order tools */}
-      <section className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-        <div className="lg:col-span-2 rounded-2xl border border-border bg-card/50 p-5 md:p-6">
-          <h2 className="text-base md:text-lg font-semibold text-foreground">Cek Status Pesanan</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Masukkan Order ID dan email/no. HP yang digunakan saat pemesanan.
-          </p>
-          <form className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4" onSubmit={handleCheckStatus}>
-            <div className="space-y-2">
-              <Label htmlFor="order-id">Order ID</Label>
-              <Input
-                id="order-id"
-                placeholder="Contoh: ORD-2024-XXXX"
-                value={orderId}
-                onChange={(e) => setOrderId(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="contact">Email / No. HP</Label>
-              <Input
-                id="contact"
-                placeholder="email@contoh.com atau 08xxxx"
-                value={contact}
-                onChange={(e) => setContact(e.target.value)}
-                required
-              />
-            </div>
-            <div className="md:col-span-2 flex items-center justify-end gap-3">
-              <Button type="submit" disabled={loading === 'check'}>
-                <Search className="mr-2 size-4" />
-                {loading === 'check' ? 'Mengecek...' : 'Cek Status'}
-              </Button>
-            </div>
-          </form>
-          {statusNote && (
-            <div className="mt-4 rounded-lg border border-border bg-background p-3 text-sm text-foreground/90">
-              {statusNote}
-            </div>
-          )}
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card/50 p-5 md:p-6">
-          <h3 className="text-base font-semibold text-foreground">Tindakan Cepat</h3>
-          <p className="text-xs text-muted-foreground mt-1">
-            Perlu Order ID dan email/no. HP yang sama dengan saat pemesanan.
-          </p>
-          <div className="mt-4 grid gap-3">
-            <Button
-              variant="secondary"
-              className="justify-start"
-              onClick={handleResendInstruction}
-              disabled={loading === 'resend'}
-            >
-              <RefreshCcw className="mr-2 size-4" />
-              {loading === 'resend' ? 'Mengirim ulang...' : 'Kirim Ulang Instruksi Pembayaran'}
-            </Button>
-            <Button
-              variant="outline"
-              className="justify-start"
-              onClick={handleRequestRefund}
-              disabled={loading === 'refund'}
-            >
-              <RotateCcw className="mr-2 size-4" />
-              {loading === 'refund' ? 'Mengajukan...' : 'Ajukan Refund'}
-            </Button>
-            <Link to="/faq" className="text-sm font-medium text-primary hover:underline">
-              Lihat FAQ →
-            </Link>
+      {/* Cek Status Order */}
+      <section className="rounded-2xl border border-border bg-card/60 p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="p-1.5 rounded-lg bg-primary/10">
+            <SearchIcon className="w-4 h-4 text-primary" />
           </div>
+          <h2 className="text-sm font-semibold text-foreground">Cek Status Pesanan</h2>
         </div>
+        <form className="space-y-3" onSubmit={handleCheckStatus}>
+          <input
+            className="w-full h-11 rounded-xl bg-muted/60 border border-border/50 px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            placeholder="Order ID (contoh: ORD-2024-XXXX)"
+            value={orderId}
+            onChange={(e) => setOrderId(e.target.value)}
+            required
+          />
+          <input
+            className="w-full h-11 rounded-xl bg-muted/60 border border-border/50 px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            placeholder="Email / No. HP"
+            value={contact}
+            onChange={(e) => setContact(e.target.value)}
+            required
+          />
+          <button
+            type="submit"
+            disabled={loading === 'check'}
+            className="w-full h-11 rounded-xl bg-primary text-primary-foreground text-sm font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all disabled:opacity-60"
+          >
+            <SearchIcon className="w-4 h-4" />
+            {loading === 'check' ? 'Mengecek…' : 'Cek Status'}
+          </button>
+        </form>
+        {statusNote && (
+          <div className="mt-3 rounded-xl bg-muted/50 border border-border/50 p-3 text-xs text-muted-foreground leading-relaxed">
+            {statusNote}
+          </div>
+        )}
       </section>
 
-      {/* Troubleshooting */}
-      <section className="mt-10 rounded-2xl border border-border bg-card/50 p-5 md:p-6">
-        <h2 className="text-base md:text-lg font-semibold text-foreground">Panduan Cepat</h2>
-        <div className="divide-y divide-border mt-3">
-          <details className="group py-3">
-            <summary className="cursor-pointer list-none select-none flex items-start justify-between gap-4 py-2 text-sm font-medium hover:underline">
-              Pembayaran pending atau expired
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180 text-muted-foreground"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </summary>
-            <div className="mt-2 text-sm text-muted-foreground leading-6">
-              Pastikan membayar tepat waktu sesuai instruksi. Jika terlewat, buat pesanan baru atau
-              gunakan tombol kirim ulang instruksi.
-            </div>
-          </details>
-          <details className="group py-3">
-            <summary className="cursor-pointer list-none select-none flex items-start justify-between gap-4 py-2 text-sm font-medium hover:underline">
-              Topup lambat atau belum masuk
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180 text-muted-foreground"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </summary>
-            <div className="mt-2 text-sm text-muted-foreground leading-6">
-              Cek status pesanan dan pastikan ID tujuan benar. Sebagian pesanan membutuhkan waktu
-              beberapa menit. Jika tetap belum masuk, hubungi dukungan.
-            </div>
-          </details>
-          <details className="group py-3">
-            <summary className="cursor-pointer list-none select-none flex items-start justify-between gap-4 py-2 text-sm font-medium hover:underline">
-              Salah input ID/nomor
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="size-4 shrink-0 transition-transform duration-200 group-open:rotate-180 text-muted-foreground"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </summary>
-            <div className="mt-2 text-sm text-muted-foreground leading-6">
-              Verifikasi ID/nomor dari aplikasi/game resminya sebelum membayar. Kesalahan input di
-              luar tanggung jawab Gands, namun kami tetap akan bantu cek.
-            </div>
-          </details>
-        </div>
-      </section>
-
-      {/* Service status (placeholder) */}
-      <section className="mt-10 rounded-2xl border border-border bg-background p-5 md:p-6">
-        <h2 className="text-base md:text-lg font-semibold text-foreground">Status Layanan</h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Informasi ringkas kondisi sistem dan mitra (placeholder).
+      {/* Tindakan Cepat */}
+      <section className="rounded-2xl border border-border bg-card/60 p-4">
+        <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest mb-3">
+          Tindakan Cepat
         </p>
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-          <StatusItem
-            icon={<ShieldCheck className="size-4" />}
+        <div className="space-y-2">
+          <button
+            onClick={handleResend}
+            disabled={loading === 'resend'}
+            className="w-full flex items-center gap-3 p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors text-sm font-medium active:scale-[0.98] disabled:opacity-60"
+          >
+            <RefreshCcwIcon className="w-4 h-4 text-primary shrink-0" />
+            {loading === 'resend' ? 'Mengirim ulang…' : 'Kirim Ulang Instruksi Pembayaran'}
+          </button>
+          <button
+            onClick={handleRefund}
+            disabled={loading === 'refund'}
+            className="w-full flex items-center gap-3 p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors text-sm font-medium active:scale-[0.98] disabled:opacity-60"
+          >
+            <RotateCcwIcon className="w-4 h-4 text-orange-500 shrink-0" />
+            {loading === 'refund' ? 'Mengajukan…' : 'Ajukan Refund'}
+          </button>
+          <Link
+            to="/faq"
+            className="w-full flex items-center gap-3 p-3 rounded-xl bg-muted/50 hover:bg-muted transition-colors text-sm font-medium active:scale-[0.98]"
+          >
+            <HeadsetIcon className="w-4 h-4 text-blue-500 shrink-0" />
+            Lihat FAQ
+          </Link>
+        </div>
+      </section>
+
+      {/* Panduan Cepat / FAQ */}
+      <section className="rounded-2xl border border-border bg-card/60 p-4">
+        <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest mb-3">
+          Panduan Cepat
+        </p>
+        <div className="space-y-2">
+          {FAQ_ITEMS.map((item, i) => (
+            <div key={i} className="rounded-xl bg-muted/40 border border-border/40 overflow-hidden">
+              <button
+                className="w-full flex items-center justify-between p-3 text-left"
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}
+              >
+                <span className="text-sm font-medium text-foreground leading-snug">{item.q}</span>
+                <ChevronDownIcon
+                  className={cn(
+                    'w-4 h-4 text-muted-foreground shrink-0 ml-2 transition-transform',
+                    openFaq === i && 'rotate-180',
+                  )}
+                />
+              </button>
+              {openFaq === i && (
+                <div className="px-3 pb-3 text-xs text-muted-foreground leading-relaxed">
+                  {item.a}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Status Layanan */}
+      <section className="rounded-2xl border border-border bg-card/60 p-4">
+        <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest mb-3">
+          Status Layanan
+        </p>
+        <div className="space-y-2">
+          <StatusRow
+            icon={<ShieldCheckIcon className="w-4 h-4" />}
             label="Gateway Pembayaran"
             status="Normal"
             tone="ok"
           />
-          <StatusItem
-            icon={<CheckCircle2 className="size-4" />}
+          <StatusRow
+            icon={<CheckCircle2Icon className="w-4 h-4" />}
             label="Provider Game"
             status="Normal"
             tone="ok"
           />
-          <StatusItem
-            icon={<AlertTriangle className="size-4" />}
+          <StatusRow
+            icon={<AlertTriangleIcon className="w-4 h-4" />}
             label="Sistem Gands"
             status="Gangguan Minor"
             tone="warn"
@@ -250,68 +227,62 @@ export default function Support() {
         </div>
       </section>
 
-      {/* Contact channels */}
-      <section className="mt-10 rounded-2xl border border-border bg-secondary/30 p-5 md:p-6">
-        <h2 className="text-base md:text-lg font-semibold text-foreground">
-          Butuh bantuan langsung?
-        </h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Hubungi kami melalui kanal berikut atau buka halaman kontak.
+      {/* Hubungi Kami */}
+      <section className="rounded-2xl border border-border bg-card/60 p-4">
+        <p className="text-xs font-bold uppercase text-muted-foreground tracking-widest mb-3">
+          Hubungi Kami
         </p>
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm hover:bg-secondary transition"
-          >
-            <MessageCircle className="size-4" /> WhatsApp
-          </a>
-          <a
-            href={TELEGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm hover:bg-secondary transition"
-          >
-            <Send className="size-4" /> Telegram
-          </a>
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm hover:bg-secondary transition"
-          >
-            <Instagram className="size-4" /> Instagram
-          </a>
-          <a
-            href={FACEBOOK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm hover:bg-secondary transition"
-          >
-            <Facebook className="size-4" /> Facebook
-          </a>
-          <a
-            href={`mailto:${SUPPORT_EMAIL}`}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm hover:bg-secondary transition"
-          >
-            <LifeBuoy className="size-4" /> Email
-          </a>
-        </div>
-        <div className="mt-3 text-xs text-muted-foreground">
-          Catatan: Link di atas menggunakan akun/nomor contoh. Mohon sesuaikan dengan akun resmi.
-        </div>
-        <div className="mt-4">
-          <Link to="/contact" className="text-sm font-medium text-primary hover:underline">
-            Buka Halaman Kontak →
-          </Link>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            {
+              href: WHATSAPP_URL,
+              icon: <MessageCircleIcon className="w-5 h-5" />,
+              label: 'WhatsApp',
+              color: 'text-green-600',
+            },
+            {
+              href: TELEGRAM_URL,
+              icon: <SendIcon className="w-5 h-5" />,
+              label: 'Telegram',
+              color: 'text-blue-500',
+            },
+            {
+              href: INSTAGRAM_URL,
+              icon: <InstagramIcon className="w-5 h-5" />,
+              label: 'Instagram',
+              color: 'text-pink-500',
+            },
+            {
+              href: FACEBOOK_URL,
+              icon: <FacebookIcon className="w-5 h-5" />,
+              label: 'Facebook',
+              color: 'text-blue-600',
+            },
+            {
+              href: `mailto:${SUPPORT_EMAIL}`,
+              icon: <MailIcon className="w-5 h-5" />,
+              label: 'Email',
+              color: 'text-amber-600',
+            },
+          ].map((ch) => (
+            <a
+              key={ch.label}
+              href={ch.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 p-3 rounded-xl bg-muted/50 border border-border/40 hover:bg-muted transition-colors text-sm font-medium active:scale-[0.98]"
+            >
+              <span className={ch.color}>{ch.icon}</span>
+              {ch.label}
+            </a>
+          ))}
         </div>
       </section>
     </div>
   )
 }
 
-function StatusItem({
+function StatusRow({
   icon,
   label,
   status,
@@ -322,21 +293,28 @@ function StatusItem({
   status: string
   tone: 'ok' | 'warn' | 'down'
 }) {
-  const toneClass =
+  const toneConfig =
     tone === 'ok'
-      ? 'bg-green-500/10 text-green-600 border-green-500/20'
+      ? { dot: 'bg-green-500', badge: 'bg-green-500/10 text-green-600' }
       : tone === 'warn'
-        ? 'bg-yellow-500/10 text-yellow-700 border-yellow-500/20'
-        : 'bg-red-500/10 text-red-600 border-red-500/20'
+        ? { dot: 'bg-yellow-500', badge: 'bg-yellow-500/10 text-yellow-700' }
+        : { dot: 'bg-red-500', badge: 'bg-red-500/10 text-red-600' }
+
   return (
-    <div className="rounded-xl border border-border bg-card p-4 flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <div className="rounded-md border border-border bg-background p-1.5 text-foreground/90">
-          {icon}
-        </div>
-        <span className="text-sm text-foreground">{label}</span>
+    <div className="flex items-center justify-between p-3 rounded-xl bg-muted/40 border border-border/40">
+      <div className="flex items-center gap-2 text-muted-foreground text-sm">
+        {icon}
+        <span className="text-foreground">{label}</span>
       </div>
-      <span className={`text-xs px-2 py-1 rounded-full border ${toneClass}`}>{status}</span>
+      <span
+        className={cn(
+          'text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1',
+          toneConfig.badge,
+        )}
+      >
+        <span className={cn('w-1.5 h-1.5 rounded-full', toneConfig.dot)} />
+        {status}
+      </span>
     </div>
   )
 }

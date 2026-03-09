@@ -18,7 +18,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      className={`fixed top-0 left-0 w-full h-full min-h-screen z-50 transition-colors duration-300 md:hidden ${
+      className={`fixed top-0 left-0 w-full h-full z-50 transition-colors duration-300 md:hidden ${
         isOpenSidebar ? 'bg-black/50' : 'bg-transparent pointer-events-none'
       }`}
       onClick={() => isOpenSidebar && setIsOpenSidebar(false)}
@@ -129,10 +129,7 @@ export default function Sidebar() {
         )}
         {user.isSuccess && user.data.role === UserRole.GUEST && (
           <div className="mt-auto p-4">
-            <Button variant="secondary" className="w-full" asChild>
-              <LinkWithLocale to="/auth/register">Daftar</LinkWithLocale>
-            </Button>
-            <Button className="w-full mt-2" asChild>
+            <Button className="w-full" asChild>
               <LinkWithLocale to="/auth/login">Masuk</LinkWithLocale>
             </Button>
           </div>

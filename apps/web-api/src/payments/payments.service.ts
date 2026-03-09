@@ -5,7 +5,7 @@ import {
   NotAcceptableException,
   NotFoundException,
 } from '@nestjs/common'
-import { and, arrayContains, eq, gte, inArray, lte, ne, or } from '@repo/db'
+import { arrayContains, eq } from '@repo/db'
 import {
   PaymentMethodAllowAccess,
   PaymentMethodProvider,
@@ -95,19 +95,7 @@ export class PaymentsService {
   }
 
   async validatePaymentMethod(params: ValidatePaymentParams) {
-    const { payment_method_id, total_price, voucher, user, payment_phone_number } = params
-
-    const voucherPaymentMethod: string[] = []
-    if (voucher && !voucher.is_all_payment_methods) {
-      const methods = await this.databaseService.db
-        .select({
-          pay_id: tb.offerPaymentMethods.payment_method_id,
-        })
-        .from(tb.offerPaymentMethods)
-        .where(eq(tb.offerPaymentMethods.offer_id, voucher.id))
-
-      voucherPaymentMethod.push(...methods.map((m) => m.pay_id))
-    }
+    const { payment_method_id, total_price, user, payment_phone_number } = params
 
     // Query payment method
     const paymentMethod = await this.databaseService.db.query.paymentMethods.findFirst({
@@ -117,9 +105,6 @@ export class PaymentsService {
         arrayContains(tb.paymentMethods.allow_access, [PaymentMethodAllowAccess.ORDER]),
         lte(tb.paymentMethods.min_amount, total_price),
         gte(tb.paymentMethods.max_amount, total_price),
-        ...(voucher && voucherPaymentMethod.length > 0
-          ? [inArray(tb.paymentMethods.id, voucherPaymentMethod)]
-          : []),
         ...(!user
           ? [
               or(

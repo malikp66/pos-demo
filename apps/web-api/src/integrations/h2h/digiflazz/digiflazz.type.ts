@@ -155,3 +155,40 @@ export type DigiflazzPostpaidCallbackData = {
     desc: TagihanPLNDesc | BPJSTK | null
   }
 }
+
+export type DigiflazzPriceListResponse = {
+  data: {
+    buyer_sku_code: string
+    buyer_product_status: boolean
+    seller_product_status: boolean
+    unlimited_stock: boolean
+    stock: number
+    multi: boolean
+    start_cut_off: string
+    end_cut_off: string
+    desc: string
+    brand: string
+    category: string
+    product_name: string
+    buyer_product_status_desc: string
+    seller_product_status_desc: string
+    type: string
+    seller_name: string
+    price: number
+    buyer_sku_code_pasca?: string
+    admin?: number
+    commission?: number
+  }[]
+}
+
+export type DigiflazzDepositResponse = {
+  data: {
+    status: string
+    message: string
+    rc: string
+    amount: number
+    notes: string
+    bank: string
+    owner_name: string
+  }
+}

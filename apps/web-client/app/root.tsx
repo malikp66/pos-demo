@@ -121,28 +121,93 @@ export default function App({ loaderData }: Route.ComponentProps) {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = 'Oops!'
-  let details = 'An unexpected error occurred.'
-  let stack: string | undefined
+  const is404 = isRouteErrorResponse(error) && error.status === 404
+  const is500 =
+    (isRouteErrorResponse(error) && error.status >= 500) ||
+    (!isRouteErrorResponse(error) && error instanceof Error)
 
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? '404' : 'Error'
-    details =
-      error.status === 404 ? 'The requested page could not be found.' : error.statusText || details
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
-    details = error.message
-    stack = error.stack
-  }
+  const errorCode = isRouteErrorResponse(error) ? error.status : 500
+  const errorMessage = is404
+    ? 'Halaman tidak ditemukan'
+    : isRouteErrorResponse(error)
+      ? error.statusText
+      : error instanceof Error
+        ? error.message
+        : 'Terjadi kesalahan tak terduga'
+
+  const stack =
+    import.meta.env.DEV && error instanceof Error && !isRouteErrorResponse(error)
+      ? error.stack
+      : undefined
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
-          <code>{stack}</code>
-        </pre>
-      )}
+    <main className="min-h-screen flex flex-col items-center justify-center bg-background px-4 py-12">
+      {/* Glow BG */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-primary/10 blur-[120px]" />
+        <div className="absolute bottom-0 right-0 w-[300px] h-[300px] rounded-full bg-amber-400/10 blur-[100px]" />
+      </div>
+
+      <div className="relative z-10 flex flex-col items-center text-center max-w-sm w-full">
+        {/* Logo */}
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-6 shadow-inner ring-1 ring-primary/20">
+          <img src="/gands-logo.png" alt="Gands" className="w-10 object-contain" />
+        </div>
+
+        {/* Error Code */}
+        <div className="text-7xl font-black text-foreground tracking-tighter mb-2 leading-none">
+          {errorCode}
+        </div>
+
+        {/* Badge */}
+        <div
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-4 ${
+            is404
+              ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+              : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+          }`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${is404 ? 'bg-amber-500' : 'bg-red-500'}`} />
+          {is404 ? 'Halaman Tidak Ditemukan' : 'Internal Server Error'}
+        </div>
+
+        {/* Message */}
+        <p className="text-muted-foreground text-sm leading-relaxed mb-8 max-w-[280px]">
+          {is404
+            ? 'Maaf, halaman yang Anda cari tidak ada atau sudah dipindahkan.'
+            : `Terjadi kesalahan pada server kami. Tim kami sudah diberitahu dan segera memperbaikinya.`}
+        </p>
+
+        {/* Dev stack trace */}
+        {stack && (
+          <div className="w-full mb-6 text-left">
+            <details className="group">
+              <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground font-mono mb-2 select-none">
+                ▶ Stack trace (dev mode)
+              </summary>
+              <pre className="text-xs bg-muted/50 rounded-xl p-3 overflow-x-auto border border-border/50 text-red-500 font-mono">
+                <code>{stack}</code>
+              </pre>
+            </details>
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="flex flex-col gap-3 w-full">
+          <a
+            href="/"
+            className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all active:scale-[0.98]"
+          >
+            🏠 Kembali ke Beranda
+          </a>
+          <a
+            href="javascript:history.back()"
+            className="w-full h-11 rounded-xl border border-border bg-card text-foreground font-medium text-sm flex items-center justify-center gap-2 hover:bg-muted transition-colors active:scale-[0.98]"
+          >
+            ← Halaman Sebelumnya
+          </a>
+        </div>
+      </div>
     </main>
   )
 }

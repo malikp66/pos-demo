@@ -9,7 +9,6 @@ import type { ConfigService } from '@nestjs/config'
 import { arrayContains, eq, gte, lte, ne, type SQL } from '@repo/db'
 import {
   InquiryStatus,
-  OfferType,
   OrderStatus,
   PaymentMethodAllowAccess,
   PaymentMethodProvider,
@@ -25,8 +24,6 @@ import { SignatureUtils } from 'src/common/utils/signature'
 import type { DatabaseService } from 'src/database/database.service'
 import type { DigiflazzCekTagihanResponse } from 'src/integrations/h2h/digiflazz/digiflazz.type'
 import type { PaymentGatewayService } from 'src/integrations/payment-gateway/payment-gateway.service'
-import type { OffersRepository } from 'src/offers/offers.repository'
-import type { OffersService } from 'src/offers/offers.service'
 import type { ProductRepository } from 'src/products/product.repository'
 import type { QueueService } from 'src/queue/queue.service'
 import type { InquiryUniversalDto } from '../dto/inquiry.universal.dto'
@@ -41,8 +38,6 @@ export class OrderService {
     private readonly configService: ConfigService,
     private readonly pgService: PaymentGatewayService,
     private readonly queueService: QueueService,
-    private readonly offerService: OffersService,
-    private readonly offerRepository: OffersRepository,
     private readonly inquiryService: InquiryService,
     private readonly orderRepository: OrderRepository,
     private readonly productRepository: ProductRepository,
@@ -155,61 +150,8 @@ export class OrderService {
       }
     }
 
-    // ===== Offer / Voucher =====
-    const isUseVoucher = !!data.voucher_id
-
-    let dataVoucher = {
-      id: '',
-      name: '',
-      discount_percentage: 0,
-      discount_static: 0,
-      discount_maximum: 0,
-      min_amount: 0,
-    }
-
-    let voucherDiscount = 0
-
     const baseAmount = buildPrice().total_price
-    let finalTotal = baseAmount
-
-    // Validate & Calculate Voucher
-    if (isUseVoucher) {
-      const voucher = await this.offerService.validateVoucher(
-        data.voucher_id,
-        data.product_id,
-        user,
-      )
-
-      dataVoucher = {
-        id: voucher.id,
-        name: voucher.name,
-        discount_percentage: voucher.discount_percentage,
-        discount_static: voucher.discount_static,
-        discount_maximum: voucher.discount_maximum,
-        min_amount: voucher.min_amount,
-      }
-
-      if (baseAmount < dataVoucher.min_amount) {
-        throw new BadRequestException(
-          `Minimum amount for this voucher is ${dataVoucher.min_amount}`,
-        )
-      }
-
-      // percentage first, otherwise static
-      if (dataVoucher.discount_percentage > 0) {
-        voucherDiscount = Math.floor(baseAmount * (dataVoucher.discount_percentage / 100))
-      } else if (dataVoucher.discount_static > 0) {
-        voucherDiscount = dataVoucher.discount_static
-      }
-
-      if (dataVoucher.discount_maximum > 0) {
-        voucherDiscount = Math.min(voucherDiscount, dataVoucher.discount_maximum)
-      }
-
-      voucherDiscount = Math.max(0, Math.min(voucherDiscount, baseAmount))
-      finalTotal = baseAmount - voucherDiscount
-    }
-    // ===== End Offer / Voucher =====
+    const finalTotal = baseAmount
 
     const productSnapshot = await this.orderRepository.createProductSnapshot({
       product_id: product.id,
@@ -247,19 +189,11 @@ export class OrderService {
             ...inquiryData.desc,
           }
         : null,
-      offers: isUseVoucher
-        ? [
-            {
-              type: OfferType.VOUCHER,
-              name: dataVoucher.name,
-              total_discount: voucherDiscount,
-            },
-          ]
-        : [],
+      offers: [],
       input_fields: raw,
       merged_input: merged,
       product_price: baseAmount,
-      discount: voucherDiscount,
+      discount: 0,
       total_price: finalTotal,
     }
 
@@ -269,7 +203,7 @@ export class OrderService {
       status: InquiryStatus.CONFIRMED,
 
       cost_price: buildPrice().cost_price,
-      discount_price: voucherDiscount,
+      discount_price: 0,
       price: baseAmount,
       total_price: finalTotal, // final after discount
       fee: 0,
@@ -286,7 +220,7 @@ export class OrderService {
       customer_phone: data.phone_number,
       inquiry_provider: product.provider_name,
 
-      offer_applied: isUseVoucher ? [{ id: dataVoucher.id, type: OfferType.VOUCHER }] : [],
+      offer_applied: [],
       expired_at: new Date(inquiryExpired),
 
       inquiry_response: inquiryData,
@@ -305,7 +239,7 @@ export class OrderService {
         productPrice: buildResponse.product_price,
         discount: buildResponse.discount,
         totalPrice: buildResponse.total_price,
-        offers: [...(isUseVoucher ? [{ id: dataVoucher.id, type: OfferType.VOUCHER }] : [])],
+        offers: [],
       },
       this.configService.get<string>('CHECKOUT_TOKEN_SECRET'),
     )
@@ -420,7 +354,6 @@ export class OrderService {
       product_price: inquiryData.price,
       discount: inquiryData.discount_price,
       total_price: inquiryData.total_price,
-      offers: inquiryData.offer_applied,
     }
     const verifyCheckoutToken = SignatureUtils.verifyCheckoutToken(
       {
@@ -433,7 +366,7 @@ export class OrderService {
         productPrice: checkoutTokenData.product_price,
         discount: checkoutTokenData.discount,
         totalPrice: checkoutTokenData.total_price,
-        offers: checkoutTokenData.offers,
+        offers: [],
       },
       this.configService.get<string>('CHECKOUT_TOKEN_SECRET'),
       data.checkout_token,
@@ -451,20 +384,7 @@ export class OrderService {
     )
 
     const { createPayment } = await this.databaseService.db.transaction(async (tx) => {
-      // Validate Voucher
-      const voucherAplied = inquiryData.offer_applied.find(
-        (offer) => offer.type === OfferType.VOUCHER,
-      )
-
-      if (inquiryData.offer_applied.length > 0 && voucherAplied) {
-        await this.offerService.validateVoucher(
-          voucherAplied.id,
-          inquiryData.product_snapshot.product_id,
-          user,
-        )
-      }
-
-      // Validate Voucher
+      // Validate Voucher (none now)
 
       const createPayment = await this.pgService.createPayment({
         user_id: user.id,
@@ -518,7 +438,7 @@ export class OrderService {
         tx,
       )
 
-      const createOrder = await this.orderRepository.createOrder(
+      const _createOrder = await this.orderRepository.createOrder(
         {
           inquiry_id: inquiryData.id,
           payment_snapshot_id: paymentSnapshot.id,
@@ -544,11 +464,6 @@ export class OrderService {
         tx,
       )
 
-      if (voucherAplied) {
-        await this.offerRepository.aplyOfferToOrder(voucherAplied.id, createOrder.id, user.id, tx)
-        await this.offerRepository.incrementOfferUsageCount(voucherAplied.id, tx)
-      }
-
       await this.productRepository.decreaseProductStockByProductId(
         inquiryData.product_snapshot.product_id,
         1,
@@ -557,7 +472,7 @@ export class OrderService {
 
       await this.orderRepository.setInquiryStatus(InquiryStatus.USED, inquiryData.id, tx)
 
-      return { createPayment, voucherAplied }
+      return { createPayment }
     })
 
     // Add queue jobs AFTER transaction commits to ensure order exists in database
@@ -606,12 +521,6 @@ export class OrderService {
         order.product_snapshot.product_id,
         1,
       )
-
-      if (order.offer_on_orders && order.offer_on_orders.length > 0) {
-        for (const offerOnOrder of order.offer_on_orders) {
-          await this.offerRepository.decrementOfferUsageCount(offerOnOrder.offer.id)
-        }
-      }
     }
 
     return {
@@ -715,10 +624,7 @@ export class OrderService {
           expired_at: order.payment_snapshot?.expired_at,
         },
 
-        offers: (order.offer_on_orders || []).map((item: any) => ({
-          name: item.offer?.name,
-          discount_price: item.offer?.discount_static || 0,
-        })),
+        offers: [],
 
         user: {
           email: order.user?.email,

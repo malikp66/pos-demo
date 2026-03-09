@@ -20,6 +20,13 @@ export class AuthRepository {
     })
   }
 
+  async findUserByUsername(username: string, tx?: DBInstance) {
+    const db = tx ?? this.databaseService.db
+    return db.query.users.findFirst({
+      where: eq(tb.users.name, username),
+    })
+  }
+
   async findUserById(userId: string, tx?: DBInstance) {
     const db = tx ?? this.databaseService.db
     return db.query.users.findFirst({

@@ -17,4 +17,9 @@ export class PaymentGatewayCallbackController {
   duitku(@Body() body: DuitkuCallbackPayload) {
     return this.callbackService.handleDuitku(body)
   }
+
+  @Post('midtrans')
+  midtrans(@Body() body: any) {
+    return this.callbackService.handleMidtrans(body)
+  }
 }

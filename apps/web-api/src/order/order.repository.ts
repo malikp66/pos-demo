@@ -244,23 +244,6 @@ export class OrderRepository {
             provider_code: true,
           },
         },
-        offer_on_orders: {
-          columns: {
-            discount_total: true,
-          },
-          with: {
-            offer: {
-              columns: {
-                id: true,
-                name: true,
-                type: true,
-                discount_percentage: true,
-                discount_static: true,
-                discount_maximum: true,
-              },
-            },
-          },
-        },
         user: {
           columns: {
             id: true,
@@ -335,23 +318,6 @@ export class OrderRepository {
 
             provider_name: true,
             provider_code: true,
-          },
-        },
-        offer_on_orders: {
-          columns: {
-            discount_total: true,
-          },
-          with: {
-            offer: {
-              columns: {
-                id: true,
-                name: true,
-                type: true,
-                discount_percentage: true,
-                discount_static: true,
-                discount_maximum: true,
-              },
-            },
           },
         },
         user: {

@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { PaymentStatus, ProductProvider } from '@repo/db/types'
 import type { DatabaseService } from 'src/database/database.service'
-import type { OffersRepository } from 'src/offers/offers.repository'
 import type { ProductRepository } from 'src/products/product.repository'
 import type { OrderRepository } from '../order.repository'
 import type { DigiflazzOrderProcessor } from './digiflazz.processor'
@@ -14,7 +13,6 @@ export class OrderProcessor {
     private readonly orderRepository: OrderRepository,
     private readonly digiflazzProcessor: DigiflazzOrderProcessor,
     private readonly databaseService: DatabaseService,
-    private readonly offerRepository: OffersRepository,
     private readonly productRepository: ProductRepository,
   ) {}
 
@@ -41,10 +39,6 @@ export class OrderProcessor {
             provider_code: order.product_snapshot.provider_code,
             provider_max_price: order.product_snapshot.provider_max_price,
           },
-          offer_on_orders: order.offer_on_orders.map((o) => ({
-            offer_id: o.offer.id,
-          })),
-
           user: {
             id: order.user.id,
             role: order.user.role,
@@ -77,12 +71,6 @@ export class OrderProcessor {
         1,
         tx,
       )
-
-      if (order.offer_on_orders.length > 0) {
-        for (const offerOrder of order.offer_on_orders) {
-          await this.offerRepository.decrementOfferUsageCount(offerOrder.offer.id, tx)
-        }
-      }
     })
 
     this.logger.log(`Expire Order: Order ${orderId} expired successfully`)

@@ -1,7 +1,6 @@
 import { Injectable, type OnModuleInit } from '@nestjs/common'
 import type { ConfigService } from '@nestjs/config'
-import { Disk } from 'flydrive'
-import { S3Driver } from 'flydrive/drivers/s3'
+import type { Disk } from 'flydrive'
 
 @Injectable()
 export class StorageService implements OnModuleInit {
@@ -9,7 +8,10 @@ export class StorageService implements OnModuleInit {
 
   constructor(private readonly configService: ConfigService) {}
 
-  onModuleInit() {
+  async onModuleInit() {
+    const { Disk } = await import('flydrive')
+    const { S3Driver } = await import('flydrive/drivers/s3')
+
     this.disk = new Disk(
       new S3Driver({
         credentials: {

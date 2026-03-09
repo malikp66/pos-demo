@@ -1,30 +1,23 @@
 import { UserRole } from '@repo/db/types'
 import { Button } from '@repo/ui/components/ui/button'
-import { cn } from '@repo/ui/lib/utils'
-import { useAtom, useAtomValue, useSetAtom } from 'jotai'
+import { useAtomValue, useSetAtom } from 'jotai'
 import {
   HistoryIcon,
   HomeIcon,
   MenuIcon,
-  MoonIcon,
-  NewspaperIcon,
   SettingsIcon,
   ShoppingBagIcon,
-  SunIcon,
   TablePropertiesIcon,
   UserIcon,
   WalletIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { isOpenSidebarAtom } from '~/store/sidebar'
-import { Theme, themeAtom } from '~/store/theme'
 import { userAtom } from '~/store/user'
 import LinkWithLocale from './link'
 import NavUser from './nav-user'
-import NavLinkWithLocale from './navlink'
 
 export type LocalLabel =
-  | 'navbar.home'
   | 'navbar.priceList'
   | 'navbar.news'
   | 'loading'
@@ -56,12 +49,6 @@ export const navData = {
         href: '/price-list',
         icon: <TablePropertiesIcon className="h-4 w-4" />,
         local_label: 'navbar.priceList',
-      },
-      {
-        label: 'Berita',
-        href: '/news',
-        icon: <NewspaperIcon className="h-4 w-4" />,
-        local_label: 'navbar.news',
       },
     ],
   },
@@ -99,63 +86,41 @@ export const navData = {
 export default function Header() {
   const setOpenSidebar = useSetAtom(isOpenSidebarAtom)
   const { t } = useTranslation('common')
-
-  const [theme, setTheme] = useAtom(themeAtom)
   const user = useAtomValue(userAtom)
 
   return (
-    <header className="w-full md:max-w-7xl mx-auto sticky top-0 backdrop-blur-sm z-40">
-      <div className="flex gap-4 p-4 justify-between items-center">
-        <div className="flex gap-6">
-          <h1 className="font-bold text-xl text-foreground">Gands</h1>
-          <div className="items-end hidden md:flex ml-10 gap-6">
-            {navData.navMain.items.map((item) => (
-              <NavLinkWithLocale
-                key={item.label}
-                to={item.href}
-                className={({ isActive }) =>
-                  cn(`flex items-center gap-2  font-medium text-sm text-foreground`, {
-                    'font-bold': isActive,
-                    'hover:opacity-75': !isActive,
-                  })
-                }
-              >
-                {t(item.local_label as LocalLabel)}
-              </NavLinkWithLocale>
-            ))}
-          </div>
+    <header className="w-[95%] md:max-w-7xl mx-auto sticky top-4 z-50 transition-all duration-300">
+      <div className="bg-background/80 backdrop-blur-xl border border-border/50 shadow-sm rounded-full flex gap-4 px-6 py-3 justify-between items-center">
+        <div className="flex items-center gap-8">
+          <LinkWithLocale
+            to="/"
+            className="flex-shrink-0 transition-transform duration-300 hover:scale-105 active:scale-95"
+          >
+            <img src="/gands-logo.png" alt="Gands Logo" className="h-8 md:h-9 object-contain" />
+          </LinkWithLocale>
         </div>
 
         {user.isSuccess && user?.data?.role !== UserRole.GUEST ? (
           <NavUser user={user.data} />
         ) : (
-          <div className="hidden md:flex gap-2 items-center">
-            <Button variant="secondary" asChild>
-              <LinkWithLocale to="/auth/register">{t('navbar.register')}</LinkWithLocale>
-            </Button>
-            <Button asChild>
-              <LinkWithLocale to="/auth/login">{t('navbar.login')}</LinkWithLocale>
-            </Button>
+          <div className="hidden md:flex gap-3 items-center">
             <Button
-              variant="secondary"
-              onClick={() => setTheme((prev) => (prev === Theme.LIGHT ? Theme.DARK : Theme.LIGHT))}
+              className="rounded-full shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5"
+              asChild
             >
-              {theme === Theme.LIGHT ? (
-                <SunIcon className="h-6 w-6 text-foreground" />
-              ) : (
-                <MoonIcon className="h-6 w-6 text-foreground" />
-              )}
+              <LinkWithLocale to="/auth/login">{t('navbar.login')}</LinkWithLocale>
             </Button>
           </div>
         )}
+
         <div className="flex md:hidden gap-2 items-center">
           <Button
             variant="ghost"
-            className="rounded-full"
+            className="rounded-full active:scale-95 transition-transform"
             size="icon"
             onClick={() => setOpenSidebar(true)}
           >
-            <MenuIcon className="h-6 w-6 text-foreground" />
+            <MenuIcon className="h-5 w-5 text-foreground" />
           </Button>
         </div>
       </div>

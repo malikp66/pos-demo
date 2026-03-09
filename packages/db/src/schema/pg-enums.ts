@@ -279,67 +279,9 @@ export const productFullfillmentTypeEnum = pgEnum(
   enumToPgEnum(ProductFullfillmentType),
 )
 
-export enum OfferType {
-  DISCOUNT = 'discount',
-  FLASH_SALE = 'flash_sale',
-  CASHBACK = 'cashback',
-  VOUCHER = 'voucher',
-}
-
-export const offerTypeEnum = pgEnum('offer_type', enumToPgEnum(OfferType))
-
-export enum AppPlatform {
-  WEB = 'web',
-  APP = 'app',
-}
-
-export const appPlatformEnum = pgEnum('app_platform', enumToPgEnum(AppPlatform))
-
-export enum ProductGroupingType {
-  REDIRECT = 'redirect',
-  MODAL = 'modal',
-  CATEGORY = 'category',
-}
-
-export const productGroupingTypeEnum = pgEnum(
-  'product_grouping_type',
-  enumToPgEnum(ProductGroupingType),
-)
-
-export enum ProductGroupingMenuType {
-  HOME_MENU = 'home_menu',
-  FAST_MENU = 'fast_menu',
-  CATEGORY_MENU = 'category_menu',
-  OTHER_MENU = 'other_menu',
-}
-
-export const productGroupingMenuTypeEnum = pgEnum(
-  'product_grouping_menu_type',
-  enumToPgEnum(ProductGroupingMenuType),
-)
-
-export enum BannerLocation {
-  HOME_TOP = 'home_top',
-  HOME_MIDDLE = 'home_middle',
-  HOME_BOTTOM = 'home_bottom',
-  CATEGORY_TOP = 'category_top',
-  CATEGORY_MIDDLE = 'category_middle',
-  CATEGORY_BOTTOM = 'category_bottom',
-  PRODUCT_TOP = 'product_top',
-  PRODUCT_MIDDLE = 'product_middle',
-  PRODUCT_BOTTOM = 'product_bottom',
-}
-
-export const bannerLocationEnum = pgEnum('banner_location', enumToPgEnum(BannerLocation))
-
 export enum ArticleType {
   ARTICLE = 'article',
   PAGE = 'page',
 }
 
 export const articleTypeEnum = pgEnum('article_type', enumToPgEnum(ArticleType))
-
-export type OfferAppliedOnInquiry = {
-  id: string
-  type: OfferType
-}

@@ -1,30 +1,30 @@
-import { Badge } from '@repo/ui/components/ui/badge'
-import { Button } from '@repo/ui/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@repo/ui/components/ui/card'
+import { cn } from '@repo/ui/lib/utils'
 import { useQuery } from '@tanstack/react-query'
+import { useAtom, useAtomValue } from 'jotai'
 import {
+  ArrowRightIcon,
   BarChart3Icon,
+  CheckCircle2Icon,
   ClockIcon,
   CreditCardIcon,
-  GamepadIcon,
+  FileTextIcon,
   HistoryIcon,
-  PhoneIcon,
-  PlusIcon,
-  ShoppingCartIcon,
-  TrendingUpIcon,
+  LogOutIcon,
+  ShieldCheckIcon,
+  ShoppingBagIcon,
   WalletIcon,
+  XCircleIcon,
 } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 import LinkWithLocale from '~/components/link'
-
+import { authTokenAtom } from '~/store/token'
+import { userAtom } from '~/store/user'
 import { apiClient } from '~/utils/axios'
 import { formatDate, formatPrice } from '~/utils/format'
 
-// Type definitions for the dashboard API response
-interface ProductSnapshot {
-  name: string
-  category_name: string
-  sub_category_name: string
-}
+// ─── Types ─────────────────────────────────────────────────────────────────────
 
 interface RecentOrder {
   order_id: string
@@ -33,438 +33,320 @@ interface RecentOrder {
   payment_status: 'success' | 'failed' | 'pending' | 'expired'
   customer_input: string
   created_at: string
-  product_snapshot: ProductSnapshot
-}
-
-interface PopularOrder {
-  category_name: string
-  total: number
+  product_snapshot: { name: string; category_name: string }
 }
 
 interface DashboardData {
   balance: number
   totalOrder: number
   totalOrderPrice: number
-  totalPromoPrice: number
   monthlyExpenses: number
-  monthlyIncome: number
   monthlyOrderSuccess: number
-  monthlyOrderSuccessPrice: number
-  monthlyOrderSuccessPromo: number
-  totalDeposit: number
   recentOrders: RecentOrder[]
-  popularOrders: PopularOrder[]
 }
 
 interface DashboardResponse {
   success: boolean
-  message: string
   data: DashboardData
 }
 
+// ─── Helpers ───────────────────────────────────────────────────────────────────
+
+function statusConfig(orderStatus: string, paymentStatus: string) {
+  if (orderStatus === 'success' && paymentStatus === 'success')
+    return {
+      label: 'Berhasil',
+      icon: <CheckCircle2Icon className="w-3.5 h-3.5 text-green-500" />,
+      color: 'text-green-500',
+    }
+  if (orderStatus === 'pending' || paymentStatus === 'pending')
+    return {
+      label: 'Diproses',
+      icon: <ClockIcon className="w-3.5 h-3.5 text-yellow-500" />,
+      color: 'text-yellow-500',
+    }
+  return {
+    label: 'Gagal',
+    icon: <XCircleIcon className="w-3.5 h-3.5 text-red-500" />,
+    color: 'text-red-500',
+  }
+}
+
+function censorInput(input: string) {
+  if (!input) return input
+  if (input.startsWith('0') || input.startsWith('+')) {
+    return input.length > 6
+      ? `${input.slice(0, 4)}****${input.slice(-3)}`
+      : `${input.slice(0, 3)}****`
+  }
+  return input.length > 6
+    ? `${input.slice(0, 3)}****${input.slice(-2)}`
+    : `${input.slice(0, 2)}****`
+}
+
+const MENU_ITEMS = [
+  {
+    icon: <HistoryIcon className="w-5 h-5 text-primary" />,
+    label: 'Riwayat Transaksi',
+    desc: 'Semua pesanan cabang',
+    to: '/user/orders',
+  },
+  {
+    icon: <FileTextIcon className="w-5 h-5 text-blue-500" />,
+    label: 'Mutasi Saldo',
+    desc: 'Laporan mutasi saldo',
+    to: '/user/deposit/history',
+  },
+  {
+    icon: <CreditCardIcon className="w-5 h-5 text-green-500" />,
+    label: 'Deposit Saldo',
+    desc: 'Ajukan top up saldo cabang',
+    to: '/user/deposit',
+  },
+  {
+    icon: <ShieldCheckIcon className="w-5 h-5 text-purple-500" />,
+    label: 'Profil & Keamanan',
+    desc: 'Data akun cabang',
+    to: '/user/profile',
+  },
+]
+
+// ─── Component ─────────────────────────────────────────────────────────────────
+
 export default function UserDashboard() {
+  const user = useAtomValue(userAtom)
+  const [, setAuthToken] = useAtom(authTokenAtom)
+  const navigate = useNavigate()
+  const { i18n } = useTranslation()
+
   const dashboard = useQuery({
     queryKey: ['dashboard'],
     queryFn: async (): Promise<DashboardResponse> =>
       apiClient
         .get('/user/dashboard')
-        .then((res) => res.data)
-        .catch((err) => {
-          throw err
+        .then((r) => r.data)
+        .catch((e) => {
+          throw e
         }),
   })
 
-  const getOrderStatusBadge = (orderStatus: string, paymentStatus: string) => {
-    if (orderStatus === 'success' && paymentStatus === 'success') {
-      return (
-        <Badge
-          variant="default"
-          className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
-        >
-          Berhasil
-        </Badge>
-      )
-    } else if (orderStatus === 'pending' || paymentStatus === 'pending') {
-      return <Badge variant="secondary">Diproses</Badge>
-    } else if (
-      orderStatus === 'failed' ||
-      paymentStatus === 'failed' ||
-      paymentStatus === 'expired'
-    ) {
-      return <Badge variant="destructive">Gagal</Badge>
-    } else {
-      return <Badge variant="outline">Unknown</Badge>
-    }
-  }
-
-  const getCategoryIcon = (categoryName: string) => {
-    if (
-      categoryName.toLowerCase().includes('mobile legends') ||
-      categoryName.toLowerCase().includes('game') ||
-      categoryName.toLowerCase().includes('test')
-    ) {
-      return <GamepadIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-    } else if (
-      categoryName.toLowerCase().includes('pulsa') ||
-      categoryName.toLowerCase().includes('telkomsel')
-    ) {
-      return <PhoneIcon className="w-4 h-4 text-green-600 dark:text-green-400" />
-    } else {
-      return <GamepadIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-    }
-  }
-
-  const censorCustomerInput = (input: string) => {
-    if (!input) return input
-
-    // If it looks like a phone number (starts with 0 or +)
-    if (input.startsWith('0') || input.startsWith('+')) {
-      if (input.length > 6) {
-        return `${input.slice(0, 4)}****${input.slice(-3)}`
-      }
-      return `${input.slice(0, 3)}****`
-    }
-
-    // If it contains underscore (game ID format)
-    if (input.includes('_')) {
-      const parts = input.split('_')
-      if (parts[0].length > 4) {
-        parts[0] = `${parts[0].slice(0, 3)}****${parts[0].slice(-2)}`
-      }
-      return parts.join('_')
-    }
-
-    // For other formats
-    if (input.length > 6) {
-      return `${input.slice(0, 3)}****${input.slice(-2)}`
-    } else if (input.length > 3) {
-      return `${input.slice(0, 2)}****`
-    }
-
-    return input
-  }
-
-  const LoadingSkeleton = () => <div className="animate-pulse bg-muted rounded h-4 w-20"></div>
-
   const data = dashboard.data?.data
   const isLoading = dashboard.isLoading
-  const isError = dashboard.isError
 
-  if (isError) {
-    return (
-      <div className="space-y-6">
-        <div className="text-center py-8">
-          <p className="text-red-500">Gagal memuat data dashboard</p>
-          <Button variant="outline" onClick={() => dashboard.refetch()} className="mt-4">
-            Coba Lagi
-          </Button>
-        </div>
-      </div>
-    )
+  const handleLogout = async () => {
+    try {
+      await apiClient.post('/auth/logout')
+    } catch {}
+    setAuthToken(null)
+    toast.success('Berhasil keluar')
+    navigate(`/${i18n.language}/auth/login`, { replace: true })
   }
 
+  const successRate =
+    data?.totalOrder && data.totalOrder > 0
+      ? Math.round((data.monthlyOrderSuccess / data.totalOrder) * 100)
+      : 0
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground">
-            Selamat datang kembali! Kelola topup game dan pulsa Anda dengan mudah
+    <div className="space-y-4 pb-6">
+      {/* Profile Card */}
+      <div className="rounded-2xl bg-zinc-900 text-white p-5 shadow-md relative overflow-hidden">
+        <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-primary/10 blur-2xl pointer-events-none" />
+        <div className="flex items-start justify-between relative z-10">
+          <div>
+            <p className="text-xs text-zinc-400 mb-0.5">Akun Cabang</p>
+            {user.isSuccess && user.data ? (
+              <>
+                <h1 className="text-xl font-extrabold text-white leading-tight truncate max-w-[200px]">
+                  {user.data.name}
+                </h1>
+                <p className="text-xs text-zinc-400 mt-0.5">{user.data.email}</p>
+              </>
+            ) : (
+              <div className="space-y-1">
+                <div className="w-40 h-6 bg-white/10 rounded animate-pulse" />
+                <div className="w-28 h-3 bg-white/10 rounded animate-pulse" />
+              </div>
+            )}
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-primary/20 flex items-center justify-center">
+            <ShoppingBagIcon className="w-6 h-6 text-primary" />
+          </div>
+        </div>
+
+        {/* Balance */}
+        <div className="mt-4 pt-4 border-t border-white/10 relative z-10">
+          <p className="text-xs text-zinc-400 mb-0.5">Saldo Cabang</p>
+          {isLoading ? (
+            <div className="w-36 h-7 bg-white/10 rounded animate-pulse" />
+          ) : (
+            <p className="text-2xl font-extrabold text-primary tracking-tight">
+              {formatPrice(data?.balance ?? user.data?.balance ?? 0)}
+            </p>
+          )}
+          <p className="text-xs text-zinc-500 mt-0.5">Limit transaksi tersedia</p>
+        </div>
+      </div>
+
+      {/* Stats Row */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-2xl bg-card border border-border/50 p-4">
+          <div className="flex items-center gap-2 mb-1">
+            <ShoppingBagIcon className="w-4 h-4 text-muted-foreground" />
+            <p className="text-xs text-muted-foreground">Total Order</p>
+          </div>
+          {isLoading ? (
+            <div className="w-16 h-6 bg-muted rounded animate-pulse" />
+          ) : (
+            <p className="text-xl font-bold text-foreground">{data?.totalOrder ?? 0}</p>
+          )}
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {formatPrice(data?.totalOrderPrice ?? 0)}
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button asChild className="gap-2">
-            <LinkWithLocale to="/user/deposit">
-              <PlusIcon className="w-4 h-4" />
-              Deposit Sekarang
-            </LinkWithLocale>
-          </Button>
-          <Button variant="outline" asChild className="gap-2">
-            <LinkWithLocale to="/">
-              <ShoppingCartIcon className="w-4 h-4" />
-              Order Now
-            </LinkWithLocale>
-          </Button>
+
+        <div className="rounded-2xl bg-card border border-border/50 p-4">
+          <div className="flex items-center gap-2 mb-1">
+            <BarChart3Icon className="w-4 h-4 text-muted-foreground" />
+            <p className="text-xs text-muted-foreground">Sukses Rate</p>
+          </div>
+          {isLoading ? (
+            <div className="w-16 h-6 bg-muted rounded animate-pulse" />
+          ) : (
+            <p
+              className={cn(
+                'text-xl font-bold',
+                successRate >= 90
+                  ? 'text-green-500'
+                  : successRate >= 70
+                    ? 'text-yellow-500'
+                    : 'text-red-500',
+              )}
+            >
+              {successRate}%
+            </p>
+          )}
+          <div className="w-full bg-muted rounded-full h-1.5 mt-1.5">
+            <div
+              className={cn(
+                'h-1.5 rounded-full transition-all',
+                successRate >= 90
+                  ? 'bg-green-500'
+                  : successRate >= 70
+                    ? 'bg-yellow-500'
+                    : 'bg-red-500',
+              )}
+              style={{ width: `${successRate}%` }}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {/* Current Balance */}
-        <Card className="border-l-4 border-l-green-500 border-y-border border-r-border">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Saldo Saat Ini</CardTitle>
-            <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-              <WalletIcon className="w-4 h-4 text-green-600 dark:text-green-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-              {isLoading ? <LoadingSkeleton /> : formatPrice(data?.balance || 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-green-600">Saldo tersedia</span>
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Total Orders */}
-        <Card className="border-l-4 border-l-blue-500 border-y-border border-r-border">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Nilai Order</CardTitle>
-            <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-              <ShoppingCartIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {isLoading ? <LoadingSkeleton /> : formatPrice(data?.totalOrderPrice ?? 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-blue-600">{data?.totalOrder || 0}</span> total orderan
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Pending Orders */}
-        <Card className="border-l-4 border-l-orange-500 border-y-border border-r-border">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Promo</CardTitle>
-            <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
-              <ClockIcon className="w-4 h-4 text-orange-600 dark:text-orange-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
-              {isLoading ? <LoadingSkeleton /> : formatPrice(data?.totalPromoPrice ?? 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">Total promo yang didapat</p>
-          </CardContent>
-        </Card>
-
-        {/* Total Deposits */}
-        <Card className="border-l-4 border-l-purple-500 border-y-border border-r-border">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Deposit</CardTitle>
-            <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-              <CreditCardIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {isLoading ? <LoadingSkeleton /> : formatPrice(data?.totalDeposit ?? 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              <span className="text-purple-600">Total deposit Anda</span>
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Recent Activity & Order Status */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent Orders */}
-        <Card className="border-border">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                  <HistoryIcon className="w-5 h-5 text-green-600 dark:text-green-400" />
-                </div>
-                Orderan Terbaru
+      {/* Quick Menu */}
+      <section className="rounded-2xl border border-border/50 bg-card/60 overflow-hidden">
+        <p className="text-[11px] font-bold uppercase text-muted-foreground tracking-widest px-4 pt-4 pb-2">
+          Menu Cepat
+        </p>
+        {MENU_ITEMS.map((item, i) => (
+          <LinkWithLocale
+            key={item.to}
+            to={item.to}
+            className={cn(
+              'flex items-center justify-between px-4 py-3.5 hover:bg-muted/40 transition-colors active:bg-muted',
+              i < MENU_ITEMS.length - 1 && 'border-b border-border/40',
+            )}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-muted/60 flex items-center justify-center">
+                {item.icon}
               </div>
-              <Button variant="ghost" size="sm" asChild>
-                <LinkWithLocale to="/user/orders">Lihat Semua</LinkWithLocale>
-              </Button>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {isLoading ? (
-              [1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between p-3 bg-muted/30 rounded-lg"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-muted rounded-lg animate-pulse"></div>
-                    <div className="space-y-2">
-                      <div className="h-4 bg-muted rounded animate-pulse w-32"></div>
-                      <div className="h-3 bg-muted rounded animate-pulse w-24"></div>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="h-6 bg-muted rounded animate-pulse w-16"></div>
-                    <div className="h-3 bg-muted rounded animate-pulse w-20"></div>
-                  </div>
+              <div>
+                <p className="text-sm font-medium text-foreground">{item.label}</p>
+                <p className="text-xs text-muted-foreground">{item.desc}</p>
+              </div>
+            </div>
+            <ArrowRightIcon className="w-4 h-4 text-muted-foreground" />
+          </LinkWithLocale>
+        ))}
+      </section>
+
+      {/* Recent Transactions */}
+      <section className="rounded-2xl border border-border/50 bg-card/60 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-[11px] font-bold uppercase text-muted-foreground tracking-widest">
+            Transaksi Terbaru
+          </p>
+          <LinkWithLocale to="/user/orders" className="text-xs text-primary font-medium">
+            Lihat semua
+          </LinkWithLocale>
+        </div>
+
+        {isLoading ? (
+          <div className="space-y-3">
+            {[1, 2].map((i) => (
+              <div key={i} className="flex justify-between animate-pulse">
+                <div className="space-y-1.5">
+                  <div className="w-32 h-4 bg-muted rounded" />
+                  <div className="w-24 h-3 bg-muted rounded" />
                 </div>
-              ))
-            ) : data?.recentOrders?.length === 0 ? (
-              <div className="text-center text-muted-foreground py-4">Belum ada orderan</div>
-            ) : (
-              data?.recentOrders?.slice(0, 3).map((order) => (
+                <div className="text-right space-y-1.5">
+                  <div className="w-20 h-4 bg-muted rounded" />
+                  <div className="w-14 h-3 bg-muted rounded ml-auto" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : !data?.recentOrders?.length ? (
+          <div className="text-center py-6 text-sm text-muted-foreground">
+            Belum ada transaksi hari ini
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {data.recentOrders.slice(0, 3).map((order) => {
+              const st = statusConfig(order.order_status, order.payment_status)
+              return (
                 <LinkWithLocale
-                  to={`/order/detail/${order.order_id}`}
                   key={order.order_id}
-                  className="flex items-center justify-between p-3 bg-muted/30 rounded-lg"
+                  to={`/order/detail/${order.order_id}`}
+                  className="flex items-center justify-between"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-                      {getCategoryIcon(order.product_snapshot.category_name)}
-                    </div>
-                    <div>
-                      <p className="font-medium text-sm">
-                        <span className="text-muted-foreground">
-                          {order.product_snapshot.category_name}
-                        </span>{' '}
-                        - {order.product_snapshot.name}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        ID: {censorCustomerInput(order.customer_input)}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatDate(order.created_at)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    {getOrderStatusBadge(order.order_status, order.payment_status)}
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {formatPrice(order.total_price)}
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">
+                      {order.product_snapshot.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {censorInput(order.customer_input)} · {formatDate(order.created_at)}
                     </p>
                   </div>
+                  <div className="text-right shrink-0 ml-3">
+                    <p className="text-sm font-semibold text-foreground">
+                      {formatPrice(order.total_price)}
+                    </p>
+                    <div
+                      className={cn(
+                        'flex items-center gap-1 justify-end text-xs font-medium mt-0.5',
+                        st.color,
+                      )}
+                    >
+                      {st.icon}
+                      {st.label}
+                    </div>
+                  </div>
                 </LinkWithLocale>
-              ))
-            )}
-          </CardContent>
-        </Card>
+              )
+            })}
+          </div>
+        )}
+      </section>
 
-        {/* Statistics */}
-        <Card className="border-border">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-3">
-              <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
-                <BarChart3Icon className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-              </div>
-              Statistik Bulanan
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Success Rate */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span>Tingkat Keberhasilan</span>
-                <span className="font-semibold text-green-600">
-                  {isLoading
-                    ? 'Loading...'
-                    : data?.totalOrder && data.totalOrder > 0
-                      ? `${Math.round((data.monthlyOrderSuccess / data.totalOrder) * 100)}%`
-                      : '0%'}
-                </span>
-              </div>
-              <div className="w-full bg-muted rounded-full h-2">
-                <div
-                  className="bg-green-500 h-2 rounded-full"
-                  style={{
-                    width:
-                      data?.totalOrder && data.totalOrder > 0
-                        ? `${(data.monthlyOrderSuccess / data.totalOrder) * 100}%`
-                        : '0%',
-                  }}
-                ></div>
-              </div>
-            </div>
-
-            {/* Popular Category */}
-            <div className="space-y-3">
-              <p className="text-sm font-medium">Kategori Populer</p>
-              <div className="space-y-2">
-                {isLoading ? (
-                  <div className="text-sm text-muted-foreground">Loading...</div>
-                ) : data?.popularOrders?.length === 0 ? (
-                  <div className="text-sm text-muted-foreground">Belum ada data</div>
-                ) : (
-                  data?.popularOrders?.map((category, index) => {
-                    const totalOrders = data.popularOrders.reduce((sum, cat) => sum + cat.total, 0)
-                    const percentage =
-                      totalOrders > 0 ? Math.round((category.total / totalOrders) * 100) : 0
-                    const colors = [
-                      'bg-purple-500',
-                      'bg-green-500',
-                      'bg-blue-500',
-                      'bg-orange-500',
-                      'bg-red-500',
-                    ]
-
-                    return (
-                      <div
-                        key={category.category_name}
-                        className="flex items-center justify-between"
-                      >
-                        <div className="flex items-center gap-2">
-                          <div
-                            className={`w-3 h-3 ${colors[index % colors.length]} rounded-full`}
-                          ></div>
-                          <span className="text-sm">{category.category_name}</span>
-                        </div>
-                        <span className="text-sm font-medium">{percentage}%</span>
-                      </div>
-                    )
-                  })
-                )}
-              </div>
-            </div>
-
-            {/* Monthly Spending */}
-            <div className="p-3 bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-              <div className="flex items-center gap-2 mb-2">
-                <TrendingUpIcon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-medium text-blue-900 dark:text-blue-100">
-                  Pengeluaran Bulan Ini
-                </span>
-              </div>
-              <p className="text-xl font-bold text-blue-600 dark:text-blue-400">
-                {isLoading ? (
-                  <LoadingSkeleton />
-                ) : (
-                  formatPrice(Math.abs(data?.monthlyExpenses ?? 0))
-                )}
-              </p>
-              <p className="text-xs text-blue-700 dark:text-blue-300">Total pembelian bulan ini</p>
-            </div>
-
-            {/* Monthly Income */}
-            <div className="p-3 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg border border-green-200 dark:border-green-800">
-              <div className="flex items-center gap-2 mb-2">
-                <WalletIcon className="w-4 h-4 text-green-600 dark:text-green-400" />
-                <span className="text-sm font-medium text-green-900 dark:text-green-100">
-                  Pemasukan Bulan Ini
-                </span>
-              </div>
-              <p className="text-xl font-bold text-green-600 dark:text-green-400">
-                {isLoading ? <LoadingSkeleton /> : formatPrice(data?.monthlyIncome ?? 0)}
-              </p>
-              <p className="text-xs text-green-700 dark:text-green-300">Total deposit bulan ini</p>
-            </div>
-
-            {/* Total Discount Saved */}
-            <div className="p-3 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg border border-purple-200 dark:border-purple-800">
-              <div className="flex items-center gap-2 mb-2">
-                <CreditCardIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <span className="text-sm font-medium text-purple-900 dark:text-purple-100">
-                  Total Promo Dihemat
-                </span>
-              </div>
-              <p className="text-xl font-bold text-purple-600 dark:text-purple-400">
-                {isLoading ? <LoadingSkeleton /> : formatPrice(data?.monthlyOrderSuccessPromo ?? 0)}
-              </p>
-              <p className="text-xs text-purple-700 dark:text-purple-300">
-                Hemat dari promo bulan ini
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Logout */}
+      <button
+        onClick={handleLogout}
+        className="w-full flex items-center justify-center gap-2 h-12 rounded-2xl border border-red-200 bg-red-50 text-red-600 hover:bg-red-100 transition-colors text-sm font-semibold active:scale-[0.98]"
+      >
+        <LogOutIcon className="w-4 h-4" />
+        Keluar dari Akun
+      </button>
     </div>
   )
 }

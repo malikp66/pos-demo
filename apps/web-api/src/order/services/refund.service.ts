@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common'
 import { BalanceMutationRefType, BalanceMutationType, RefundStatus, UserRole } from '@repo/db/types'
 import type { DatabaseService } from 'src/database/database.service'
 import type { BalanceService } from 'src/integrations/payment-gateway/balance/balance.service'
-import type { OffersRepository } from 'src/offers/offers.repository'
 import type { ProductRepository } from 'src/products/product.repository'
 import type { OrderRepository } from '../order.repository'
 
@@ -13,7 +12,6 @@ export class RefundService {
   constructor(
     private readonly balanceService: BalanceService,
     private readonly productRepository: ProductRepository,
-    private readonly offerRepository: OffersRepository,
     private readonly databaseService: DatabaseService,
     private readonly orderRepository: OrderRepository,
   ) {}
@@ -52,13 +50,6 @@ export class RefundService {
         1,
         tx,
       )
-
-      const hasOffers = order.offer_on_orders.length > 0
-      if (hasOffers) {
-        for (const offerOnOrder of order.offer_on_orders) {
-          await this.offerRepository.decrementOfferUsageCount(offerOnOrder.offer_id, tx)
-        }
-      }
     })
 
     this.logger.log(`Order ${order.order_id} refunded and rolled back`)
@@ -76,10 +67,6 @@ type RefundableOrder = {
   product_snapshot: {
     product_id: string
   }
-
-  offer_on_orders: {
-    offer_id: string
-  }[]
 
   user: {
     id: string

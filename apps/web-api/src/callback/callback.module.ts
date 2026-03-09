@@ -4,8 +4,8 @@ import { DepositModule } from 'src/deposit/deposit.module'
 import { DigiflazzModule } from 'src/integrations/h2h/digiflazz/digiflazz.module'
 import { BalanceModule } from 'src/integrations/payment-gateway/balance/balance.module'
 import { DuitkuModule } from 'src/integrations/payment-gateway/duitku/duitku.module'
+import { MidtransModule } from 'src/integrations/payment-gateway/midtrans/midtrans.module'
 import { TripayModule } from 'src/integrations/payment-gateway/tripay/tripay.module'
-import { OffersModule } from 'src/offers/offers.module'
 import { OrderModule } from 'src/order/order.module'
 import { ProductsModule } from 'src/products/products.module'
 import { QueueModule } from 'src/queue/queue.module'
@@ -23,9 +23,9 @@ import { PaymentGatewayCallbackService } from './payment-gateway/payment-gateway
     DigiflazzModule,
     QueueModule,
     DuitkuModule,
+    MidtransModule,
     OrderModule,
     ProductsModule,
-    OffersModule,
     DepositModule,
   ],
   controllers: [PaymentGatewayCallbackController, H2HCallbackController],

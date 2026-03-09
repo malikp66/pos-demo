@@ -1,0 +1,24 @@
+app/api/locales/index.ts(23,22): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ en: { common: { appName: string; loading: string; error: string; notFound: string; backToHome: string; navbar: { home: string; about: string; contact: string; login: string; register: string; priceList: string; ... 5 more ...; news: string; }; }; login: { ...; }; register: { ...; }; }; id: { ...; }; ms: { ...; }; }'.
+  No index signature with a parameter of type 'string' was found on type '{ en: { common: { appName: string; loading: string; error: string; notFound: string; backToHome: string; navbar: { home: string; about: string; contact: string; login: string; register: string; priceList: string; ... 5 more ...; news: string; }; }; login: { ...; }; register: { ...; }; }; id: { ...; }; ms: { ...; }; }'.
+app/api/locales/index.ts(27,25): error TS2677: A type predicate's type must be assignable to its parameter's type.
+  Type 'string | number | symbol' is not assignable to type 'string'.
+    Type 'number' is not assignable to type 'string'.
+app/api/locales/index.ts(28,26): error TS7053: Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ en: { common: { appName: string; loading: string; error: string; notFound: string; backToHome: string; navbar: { home: string; about: string; contact: string; login: string; register: string; priceList: string; ... 5 more ...; news: string; }; }; login: { ...; }; register: { ...; }; }; id: { ...; }; ms: { ...; }; }'.
+  No index signature with a parameter of type 'string' was found on type '{ en: { common: { appName: string; loading: string; error: string; notFound: string; backToHome: string; navbar: { home: string; about: string; contact: string; login: string; register: string; priceList: string; ... 5 more ...; news: string; }; }; login: { ...; }; register: { ...; }; }; id: { ...; }; ms: { ...; }; }'.
+app/components/header.tsx(108,20): error TS2322: Type 'UserMe | null' is not assignable to type 'UserMe'.
+  Type 'null' is not assignable to type 'UserMe'.
+app/components/home/banner.tsx(1,15): error TS2305: Module '"@repo/db/types"' has no exported member 'BannerLocation'.
+app/components/home/fast-menu.tsx(1,10): error TS2305: Module '"@repo/db/types"' has no exported member 'ProductGroupingType'.
+app/components/sidebar.tsx(44,28): error TS18047: 'user.data' is possibly 'null'.
+app/components/sidebar.tsx(101,28): error TS18047: 'user.data' is possibly 'null'.
+app/components/sidebar.tsx(130,28): error TS18047: 'user.data' is possibly 'null'.
+app/components/sidebar.tsx(139,28): error TS18047: 'user.data' is possibly 'null'.
+app/hooks/use-form-mutation.tsx(80,20): error TS2554: Expected 4 arguments, but got 3.
+app/pages/admin/deposits.tsx(5,10): error TS2305: Module '"~/utils/format"' has no exported member 'formatRupiah'.
+app/pages/admin/deposits.tsx(6,24): error TS2307: Cannot find module 'date-fns' or its corresponding type declarations.
+app/pages/admin/mutations.tsx(5,10): error TS2305: Module '"~/utils/format"' has no exported member 'formatRupiah'.
+app/pages/admin/mutations.tsx(6,24): error TS2307: Cannot find module 'date-fns' or its corresponding type declarations.
+app/pages/admin/orders.tsx(5,10): error TS2305: Module '"~/utils/format"' has no exported member 'formatRupiah'.
+app/pages/admin/orders.tsx(6,24): error TS2307: Cannot find module 'date-fns' or its corresponding type declarations.
+app/pages/admin/users.tsx(5,10): error TS2305: Module '"~/utils/format"' has no exported member 'formatRupiah'.
+app/pages/admin/users.tsx(6,24): error TS2307: Cannot find module 'date-fns' or its corresponding type declarations.

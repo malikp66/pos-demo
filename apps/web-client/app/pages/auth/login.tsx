@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@repo/ui/components/ui/button'
 import { Input } from '@repo/ui/components/ui/input'
-import { Label } from '@repo/ui/components/ui/label'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAtom } from 'jotai'
+import { EyeIcon, EyeOffIcon, LockKeyholeIcon, UserIcon } from 'lucide-react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +17,7 @@ import { apiClient } from '~/utils/axios'
 import type { Route } from './+types/login'
 
 const schema = z.object({
-  email: z.email('Email tidak valid'),
+  username: z.string().min(3, 'Username minimal 3 karakter'),
   password: z
     .string()
     .min(8, 'Minimal 8 karakter')
@@ -43,10 +44,9 @@ export async function loader({ context }: Route.LoaderArgs) {
 export default function Login({ loaderData }: Route.ComponentProps) {
   const { t, i18n } = useTranslation('login')
   const navigate = useNavigate()
-
   const queryClient = useQueryClient()
-
   const [, setAuthToken] = useAtom(authTokenAtom)
+  const [showPassword, setShowPassword] = useState(false)
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -78,9 +78,12 @@ export default function Login({ loaderData }: Route.ComponentProps) {
         exact: false,
       })
       form.reset()
-      navigate(`/${i18n.language}/user/profile`, {
-        replace: true,
-      })
+
+      if (data.user.role === 'ADMIN') {
+        navigate(`/${i18n.language}/admin`, { replace: true })
+      } else {
+        navigate(`/${i18n.language}`, { replace: true })
+      }
     },
   })
 
@@ -94,99 +97,97 @@ export default function Login({ loaderData }: Route.ComponentProps) {
       <meta property="og:title" content={loaderData.meta.title} />
       <meta name="description" content={loaderData.meta.description} />
 
-      <main className="container mx-auto p-6 md:p-0">
-        <div className="max-w-md mx-auto text-center mt-10">
-          <h1 className="text-2xl font-bold mb-4">{t('title')}</h1>
-          <p className="text-muted-foreground text-sm">{t('subtitle')}</p>
+      <main className="flex flex-col justify-center min-h-[calc(100dvh-140px)] px-5">
+        {/* Hero */}
+        <div className="flex flex-col items-center text-center mb-8">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4 shadow-inner">
+            <img src="/gands-logo.png" alt="Gands" className="w-10 object-contain" />
+          </div>
+          <h1 className="text-2xl font-extrabold text-foreground tracking-tight">{t('title')}</h1>
+          <p className="text-sm text-muted-foreground mt-1 max-w-[260px]">{t('subtitle')}</p>
         </div>
 
-        <form
-          onSubmit={form.handleSubmit(handleSubmit)}
-          method="post"
-          className="max-w-md mx-auto bg-white shadow-md rounded-lg space-y-4 mt-5"
-        >
-          <div>
-            <Label htmlFor="email" className="block mb-2">
-              {t('emailLabel')}
-            </Label>
-            <Input type="email" {...form.register('email')} required />
-            {form.formState.errors.email && (
-              <p className="text-red-500 text-xs mt-1">{form.formState.errors.email.message}</p>
+        {/* Form Card */}
+        <form onSubmit={form.handleSubmit(handleSubmit)} method="post" className="space-y-4">
+          {/* Username Field */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="username"
+              className="text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+            >
+              Username
+            </label>
+            <div className="relative">
+              <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <Input
+                id="username"
+                type="text"
+                autoComplete="username"
+                spellCheck={false}
+                placeholder="Username Anda…"
+                className="pl-10 h-12 rounded-xl bg-muted/60 border-border/50 focus-visible:ring-primary/40 text-base"
+                {...form.register('username')}
+                required
+              />
+            </div>
+            {form.formState.errors.username && (
+              <p className="text-red-500 text-xs">{form.formState.errors.username.message}</p>
             )}
           </div>
-          <div>
-            <Label htmlFor="password" className="block mb-2">
+
+          {/* Password Field */}
+          <div className="space-y-1.5">
+            <label
+              htmlFor="password"
+              className="text-xs font-semibold text-muted-foreground uppercase tracking-wider"
+            >
               {t('passwordLabel')}
-            </Label>
-            <Input type="password" {...form.register('password')} required />
+            </label>
+            <div className="relative">
+              <LockKeyholeIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder="Kata sandi…"
+                className="pl-10 pr-11 h-12 rounded-xl bg-muted/60 border-border/50 focus-visible:ring-primary/40 text-base"
+                {...form.register('password')}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5"
+              >
+                {showPassword ? (
+                  <EyeOffIcon className="w-4 h-4" />
+                ) : (
+                  <EyeIcon className="w-4 h-4" />
+                )}
+              </button>
+            </div>
             {form.formState.errors.password && (
-              <p className="text-red-500 text-xs mt-1">{form.formState.errors.password.message}</p>
+              <p className="text-red-500 text-xs">{form.formState.errors.password.message}</p>
             )}
-            <div className="text-end">
+            <div className="text-right">
               <Link
                 to="/auth/forgot-password"
-                className="text-xs mt-1 hover:text-primary-foreground"
+                className="text-xs text-primary font-medium hover:underline"
               >
                 {t('forgotPassword')}
               </Link>
             </div>
           </div>
-          <Button type="submit" className="w-full" disabled={login.isPending}>
-            {login.isPending ? 'Loading...' : t('submitButton')}
+
+          {/* Submit */}
+          <Button
+            type="submit"
+            className="w-full h-12 rounded-xl text-base font-bold shadow-md shadow-primary/20 hover:shadow-primary/30 transition-all active:scale-[0.98]"
+            disabled={login.isPending}
+          >
+            {login.isPending ? 'Memuat…' : t('submitButton')}
           </Button>
         </form>
-
-        <div>
-          <div className="text-center text-sm text-muted-foreground mt-4">
-            {t('noAccount')}{' '}
-            <Link
-              to="/auth/register"
-              className="text-primary-foreground font-medium hover:underline"
-            >
-              {t('registerLinkText')}
-            </Link>
-          </div>
-
-          <div className="text-center text-sm text-muted-foreground mt-10">{t('orLoginWith')}</div>
-          <div className="flex justify-center gap-4 mt-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full border-accent border-3"
-              asChild
-            >
-              <Link to="/auth/google">
-                <svg
-                  className="size-6"
-                  xmlns="http://www.w3.org/2000/svg"
-                  x="0px"
-                  y="0px"
-                  width="100"
-                  height="100"
-                  viewBox="0 0 48 48"
-                >
-                  <path
-                    fill="#FFC107"
-                    d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"
-                  ></path>
-                  <path
-                    fill="#FF3D00"
-                    d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"
-                  ></path>
-                  <path
-                    fill="#4CAF50"
-                    d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"
-                  ></path>
-                  <path
-                    fill="#1976D2"
-                    d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
-                  ></path>
-                </svg>
-                {t('loginWithGoogle')}
-              </Link>
-            </Button>
-          </div>
-        </div>
       </main>
     </>
   )

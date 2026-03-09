@@ -11,10 +11,7 @@ import {
   uuid,
   varchar,
 } from 'drizzle-orm/pg-core'
-import { articles } from './articles'
-import { banners } from './banner'
 import { inputOnProductCategory } from './input_fields'
-import { offer_products } from './offers'
 import {
   ProductBillingType,
   ProductCategoryType,
@@ -66,8 +63,6 @@ export const productCategories = pgTable('product_categories', {
 export const productCategoryRelations = relations(productCategories, ({ many }) => ({
   product_sub_categories: many(productSubCategories),
   input_on_product_category: many(inputOnProductCategory),
-  articles: many(articles),
-  banners: many(banners),
 }))
 
 export const productSubCategories = pgTable('product_sub_categories', {
@@ -141,10 +136,9 @@ export const products = pgTable('products', {
   updated_at: timestamp('updated_at', { withTimezone: true }).$onUpdate(() => new Date()),
 })
 
-export const productRelations = relations(products, ({ one, many }) => ({
+export const productRelations = relations(products, ({ one }) => ({
   product_sub_category: one(productSubCategories, {
     fields: [products.product_sub_category_id],
     references: [productSubCategories.id],
   }),
-  offer_on_products: many(offer_products),
 }))

@@ -3,6 +3,7 @@ import { PaymentMethodProvider } from '@repo/db/types'
 import type { DBInstance } from 'src/common/types/db-instance'
 import type { BalanceService } from './balance/balance.service'
 import type { DuitkuService } from './duitku/duitku.service'
+import type { MidtransService } from './midtrans/midtrans.service'
 import type { CreatePaymentGatewayRequest } from './payment-gateway.type'
 import type { TripayService } from './tripay/tripay.service'
 
@@ -12,6 +13,7 @@ export class PaymentGatewayService {
     private readonly tripayService: TripayService,
     private readonly duitkuService: DuitkuService,
     private readonly balanceService: BalanceService,
+    private readonly midtransService: MidtransService,
   ) {}
 
   async createPayment(data: CreatePaymentGatewayRequest, dbInstance?: DBInstance) {
@@ -25,6 +27,10 @@ export class PaymentGatewayService {
 
       case PaymentMethodProvider.DUITKU: {
         return this.duitkuService.createTransaction(data)
+      }
+
+      case PaymentMethodProvider.MIDTRANS: {
+        return this.midtransService.createTransaction(data, dbInstance)
       }
 
       default:

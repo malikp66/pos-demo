@@ -126,10 +126,6 @@ type DigiflazzOrder = {
     product_id: string
   }
 
-  offer_on_orders: {
-    offer_id: string
-  }[]
-
   user: {
     id: string
     role: UserRole

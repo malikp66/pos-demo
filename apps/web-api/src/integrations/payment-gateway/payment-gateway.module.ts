@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common'
 import { BalanceModule } from './balance/balance.module'
 import { DuitkuModule } from './duitku/duitku.module'
+import { MidtransModule } from './midtrans/midtrans.module'
 import { PaymentGatewayService } from './payment-gateway.service'
 import { TripayModule } from './tripay/tripay.module'
 
 @Module({
   providers: [PaymentGatewayService],
-  imports: [TripayModule, BalanceModule, DuitkuModule],
+  imports: [TripayModule, BalanceModule, DuitkuModule, MidtransModule],
   exports: [PaymentGatewayService],
 })
 export class PaymentGatewayModule {}

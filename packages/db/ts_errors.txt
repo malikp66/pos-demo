@@ -1,0 +1,4 @@
+scripts/seeds/user.ts(1,20): error TS7016: Could not find a declaration file for module 'bcrypt'. 'C:/Users/malik/Documents/pos-demo/node_modules/.pnpm/bcrypt@6.0.0/node_modules/bcrypt/bcrypt.js' implicitly has an 'any' type.
+  Try `npm i --save-dev @types/bcrypt` if it exists or add a new declaration (.d.ts) file containing `declare module 'bcrypt';`
+src/schema/inquiry.ts(7,8): error TS2305: Module '"./pg-enums"' has no exported member 'OfferAppliedOnInquiry'.
+src/schema/orders.ts(4,31): error TS2307: Cannot find module './offers' or its corresponding type declarations.

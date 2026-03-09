@@ -22,8 +22,8 @@ export class TripayService implements PaymentGateway {
     private readonly tripayApiService: TripayApiService,
   ) {
     this.PRIVATE_KEY = configService.get<string>('TRIPAY_PRIVATE_KEY')
-    this.API_KEY = configService.get<string>('TRIPAY_APIKEY')
-    this.MERCHANT_CODE = configService.get<string>('TRIPAY_MERCHANT_CODE')
+    this.RETURN_URL = configService.get<string>('TRIPAY_RETURN_URL')
+    this.CALLBACK_URL = configService.get<string>('TRIPAY_CALLBACK_URL')
   }
 
   async createTransaction(

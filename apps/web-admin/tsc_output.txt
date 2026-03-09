@@ -1,0 +1,2 @@
+adonisrc.ts(59,18): error TS2307: Cannot find module '@adonisjs/drive/drive_provider' or its corresponding type declarations.
+app/controllers/file_managers_controller.ts(9,18): error TS2305: Module '"node-appwrite"' has no exported member 'InputFile'.

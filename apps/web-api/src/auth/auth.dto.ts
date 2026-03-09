@@ -11,10 +11,9 @@ import {
 
 export class LoginDto {
   @ApiProperty()
-  @IsEmail({
-    require_tld: true,
-  })
-  email: string
+  @IsString()
+  @MinLength(3)
+  username: string
 
   @ApiProperty()
   @IsStrongPassword({

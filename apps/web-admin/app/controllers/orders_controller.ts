@@ -81,7 +81,6 @@ export default class OrdersController {
             email: true,
           },
         },
-        offer_on_orders: true,
         payment_snapshot: {
           columns: {
             name: true,
@@ -194,7 +193,6 @@ export default class OrdersController {
             email: true,
           },
         },
-        offer_on_orders: true,
         payment_snapshot: {
           columns: {
             name: true,
@@ -254,11 +252,6 @@ export default class OrdersController {
       where: eq(tb.orders.order_id, id),
       with: {
         user: true,
-        offer_on_orders: {
-          with: {
-            offer: true,
-          },
-        },
         payment_snapshot: true,
         product_snapshot: true,
       },

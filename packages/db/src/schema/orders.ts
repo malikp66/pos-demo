@@ -1,7 +1,6 @@
 import { relations } from 'drizzle-orm'
 import { index, integer, jsonb, pgTable, timestamp, uuid, varchar } from 'drizzle-orm/pg-core'
 import { inquiries } from './inquiry'
-import { offerOnOrders } from './offers'
 import {
   OrderStatus,
   orderStatusEnum,
@@ -48,7 +47,7 @@ export const orders = pgTable(
     refund_status: refundStatusEnum('refund_status').notNull().default(RefundStatus.NONE),
 
     customer_input: varchar('customer_input'),
-    customer_input_json: jsonb('customer_input_json').$type<Record<string, any>>(),
+    customer_input_json: jsonb('customer_input_json').$type<any>(),
 
     customer_email: varchar('customer_email', { length: 150 }),
     customer_phone: varchar('customer_phone', { length: 50 }),
@@ -59,9 +58,9 @@ export const orders = pgTable(
     voucher_code: varchar('voucher_code', { length: 100 }),
     additional_data: varchar('additional_data'),
 
-    order_raw_response: jsonb('order_raw_response').$type<Record<string, any>>(),
-    callback_raw_response: jsonb('callback_raw_response').$type<Record<string, any>>(),
-    metadata: jsonb('metadata').$type<Record<string, any>>(),
+    order_raw_response: jsonb('order_raw_response').$type<Record<string, unknown>>(),
+    callback_raw_response: jsonb('callback_raw_response').$type<any>(),
+    metadata: jsonb('metadata').$type<any>(),
 
     created_at: timestamp('created_at', { withTimezone: true }).defaultNow(),
     updated_at: timestamp('updated_at', { withTimezone: true }).$onUpdate(() => new Date()),
@@ -84,7 +83,6 @@ export const orderRelations = relations(orders, ({ one, many }) => ({
     fields: [orders.payment_snapshot_id],
     references: [paymentSnapshots.id],
   }),
-  offer_on_orders: many(offerOnOrders),
   inquiry: one(inquiries, {
     fields: [orders.inquiry_id],
     references: [inquiries.id],

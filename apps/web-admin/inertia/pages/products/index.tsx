@@ -141,47 +141,64 @@ const columns: ColumnDef<Props['productCategories'][number]>[] = [
   {
     id: 'actions',
     header: 'Actions',
-    cell: ({ row }) => (
-      <div className="flex space-x-2">
-        <Button variant="outline" size="sm" asChild>
-          <Link href={`/admin/product-categories/${row.original.id}`}>Detail</Link>
-        </Button>
-        <Button variant="secondary" size="sm" asChild>
-          <Link href={`/admin/product-categories/${row.original.id}/edit`}>Edit</Link>
-        </Button>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="destructive" size="sm">
-              Delete
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Are you absolutely sure?</DialogTitle>
-              <DialogDescription>
-                This action cannot be undone. This will permanently delete your account and remove
-                your data from our servers.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button
-                variant="destructive"
-                onClick={() => {
-                  router.delete(`/admin/product-categories/${row.original.id}`, {
-                    preserveScroll: true,
-                    onSuccess: () => {
-                      router.get('/admin/product-categories')
-                    },
-                  })
-                }}
-              >
-                Yes, delete account
+    cell: ({ row }) => {
+      const type = row.original.type
+      const billingType = row.original.product_billing_type
+
+      const detailUrl =
+        billingType === 'postpaid'
+          ? `/admin/product-categories/postpaid/${type}/${row.original.id}`
+          : `/admin/product-categories/${type}/${row.original.id}`
+
+      const editUrl =
+        billingType === 'postpaid'
+          ? `/admin/product-categories/postpaid/${type}/${row.original.id}/edit`
+          : `/admin/product-categories/${type}/${row.original.id}/edit`
+
+      const deleteUrl = `/admin/product-categories/${type}/${row.original.id}`
+
+      return (
+        <div className="flex space-x-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link href={detailUrl}>Detail</Link>
+          </Button>
+          <Button variant="secondary" size="sm" asChild>
+            <Link href={editUrl}>Edit</Link>
+          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="destructive" size="sm">
+                Delete
               </Button>
-              <Button variant="outline">Cancel</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
-    ),
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Are you absolutely sure?</DialogTitle>
+                <DialogDescription>
+                  This action cannot be undone. This will permanently delete your account and remove
+                  your data from our servers.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    router.delete(deleteUrl, {
+                      preserveScroll: true,
+                      onSuccess: () => {
+                        router.get('/admin/product-categories')
+                      },
+                    })
+                  }}
+                >
+                  Yes, delete account
+                </Button>
+                <Button variant="outline">Cancel</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      )
+    },
   },
 ]

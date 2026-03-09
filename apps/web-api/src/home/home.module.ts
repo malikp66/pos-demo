@@ -1,11 +1,10 @@
 import { Module } from '@nestjs/common'
-import { DatabaseModule } from 'src/database/database.module'
+import { DatabaseModule } from '../database/database.module'
+import { StorageModule } from '../storage/storage.module'
 import { HomeController } from './home.controller'
-import { HomeService } from './home.service'
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, StorageModule],
   controllers: [HomeController],
-  providers: [HomeService],
 })
 export class HomeModule {}

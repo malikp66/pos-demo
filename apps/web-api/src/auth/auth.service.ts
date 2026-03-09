@@ -19,10 +19,10 @@ interface TokenPayload {
 }
 
 // Token expiration constants
-const ACCESS_TOKEN_EXPIRY = '24h'
-const REFRESH_TOKEN_EXPIRY = '7d'
-const ACCESS_TOKEN_MS = 24 * 60 * 60 * 1000 // 24 hours
-const REFRESH_TOKEN_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
+const ACCESS_TOKEN_EXPIRY = '7d'
+const REFRESH_TOKEN_EXPIRY = '90d'
+const ACCESS_TOKEN_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
+const REFRESH_TOKEN_MS = 90 * 24 * 60 * 60 * 1000 // 90 days
 
 /**
  * Determine login source based on device info
@@ -85,10 +85,10 @@ export class AuthService {
   }
 
   async login(data: LoginDto, headers: LoginHeaders) {
-    const user = await this.authRepository.findUserByEmail(data.email)
+    const user = await this.authRepository.findUserByUsername(data.username)
 
     if (!user) {
-      throw new BadRequestException('Invalid email or password')
+      throw new BadRequestException('Invalid username or password')
     }
 
     const isPasswordValid = await compare(data.password, user.password)

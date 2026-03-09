@@ -4,7 +4,6 @@ import { OrderStatus, ProductProvider } from '@repo/db/types'
 import type { DatabaseService } from 'src/database/database.service'
 import type { DigiflazzService } from 'src/integrations/h2h/digiflazz/digiflazz.service'
 import type { PaymentGatewayService } from 'src/integrations/payment-gateway/payment-gateway.service'
-import type { OffersService } from 'src/offers/offers.service'
 import type { PaymentsService } from 'src/payments/payments.service'
 import type { QueueService } from 'src/queue/queue.service'
 import type { StorageService } from 'src/storage/storage.service'
@@ -17,7 +16,6 @@ export class InquiryService {
     readonly _configService: ConfigService,
     readonly _pgService: PaymentGatewayService,
     readonly _queueService: QueueService,
-    readonly _offerService: OffersService,
     readonly _paymentService: PaymentsService,
     readonly _storageService: StorageService,
     private readonly digiflazzService: DigiflazzService,
